@@ -92,7 +92,7 @@
 </div>
 
 <style>
-  /* 全画面の操作面。ブラウザー自身のパン・ズームは効かせず、指の動きはすべて zoomGesture と Lightbox で受ける */
+  /* 全画面の操作面。ブラウザ自身のパン・ズームは効かせず、指の動きはすべて zoomGesture と Lightbox で受ける */
   .image-viewer {
     position: absolute;
     inset: 0;

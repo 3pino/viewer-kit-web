@@ -56,7 +56,7 @@
     /** tapMode が 'media' のとき、画像の上を 1 回タップした（ダブルタップの拡大には使わない） */
     onmediatap?: () => void;
     download?: boolean;
-    /** ダウンロードを押したとき。true を返したら（アプリが保存した）すぐ閉じる。false なら、ブラウザーの既定の保存の後に閉じる */
+    /** ダウンロードを押したとき。true を返したら（アプリが保存した）すぐ閉じる。false なら、ブラウザの既定の保存の後に閉じる */
     ondownload?: (ev: MouseEvent, item: LightboxItem) => boolean;
     /** 種類 → ビューアーの部品（アプリが決める。既定の部品は @3pino/viewer-kit-web/viewers の defaultViewers） */
     viewers: ViewerRegistry;
@@ -210,9 +210,9 @@
     onclose?.();
   }
 
-  /** ダウンロードを押したら、拡大表示を閉じる。アプリが直接保存するとき（Tauri）はすぐ閉じ、ブラウザーの既定の保存は、押しの処理が終わってから閉じる */
+  /** ダウンロードを押したら、拡大表示を閉じる。アプリが直接保存するとき（Tauri）はすぐ閉じ、ブラウザの既定の保存は、押しの処理が終わってから閉じる */
   function onDownload(ev: MouseEvent, item: LightboxItem): void {
-    // 保存は、アプリが決める（Tauri では直接保存して true。ブラウザーの既定の保存は false）
+    // 保存は、アプリが決める（Tauri では直接保存して true。ブラウザの既定の保存は false）
     const handled = ondownload?.(ev, item) ?? false;
     if (handled) close();
     else setTimeout(close, 0);

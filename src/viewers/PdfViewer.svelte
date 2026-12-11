@@ -17,7 +17,7 @@
 
   /** 等倍のときのページの幅の上限（px） */
   const MAX_PAGE_WIDTH = 900;
-  /** 描く画像の幅の上限（px。大きく拡大しても、端末のメモリを使いすぎない） */
+  /** 描く画像の幅の上限（px。大きく拡大しても、デバイスのメモリを使いすぎない） */
   const MAX_CANVAS_WIDTH = 4096;
 
   let doc = $state.raw<PDFDocumentProxy | null>(null);
@@ -142,7 +142,7 @@
     });
   }
 
-  // ---- ピンチ・ダブルタップ・Ctrl+ホイール（lib/zoomGesture）。1 本指のスクロールはブラウザーに任せる ----
+  // ---- ピンチ・ダブルタップ・Ctrl+ホイール（lib/zoomGesture）。1 本指のスクロールはブラウザに任せる ----
   // ピンチ・ホイールの間は見た目だけ拡大し（描き直さない）、終わったらその倍率で描く
 
   /** 見た目だけの拡大の始まり（倍率と中心）。null はしていない */
@@ -249,7 +249,7 @@
     inset: calc(env(safe-area-inset-top) + 52px) 0 0;
     overflow: auto;
     overscroll-behavior: contain;
-    /* 1 本指のスクロールはブラウザー、2 本指（ピンチ）はこちらで受ける。等倍のときの左右は、前後の切り替えのスワイプ */
+    /* 1 本指のスクロールはブラウザ、2 本指（ピンチ）はこちらで受ける。等倍のときの左右は、前後の切り替えのスワイプ */
     touch-action: pan-y;
   }
   .pdf-viewer-zoomed {
