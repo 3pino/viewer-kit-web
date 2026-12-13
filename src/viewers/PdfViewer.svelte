@@ -215,7 +215,7 @@
   });
 </script>
 
-<div class="pdf-viewer scroll" class:pdf-viewer-zoomed={zoomed} bind:this={scroller} bind:clientWidth={scrollerWidth} use:zoomGesture={gesture}>
+<div class="pdf-viewer scroll scroll-x" class:pdf-viewer-zoomed={zoomed} bind:this={scroller} bind:clientWidth={scrollerWidth} use:zoomGesture={gesture}>
   {#if error}
     <p class="pdf-viewer-status" role="alert">PDF を開けませんでした: {error}</p>
   {:else if !doc}
@@ -247,7 +247,6 @@
   .pdf-viewer {
     position: absolute;
     inset: calc(env(safe-area-inset-top) + 52px) 0 0;
-    overflow: auto;
     overscroll-behavior: contain;
     /* 1 本指のスクロールはブラウザ、2 本指（ピンチ）はこちらで受ける。等倍のときの左右は、前後の切り替えのスワイプ */
     touch-action: pan-y;

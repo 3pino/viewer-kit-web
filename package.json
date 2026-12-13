@@ -1,6 +1,6 @@
 {
   "name": "@3pino/viewer-kit-web",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "3pino のアプリの拡大表示（写真・PDF・ライブ映像の全画面）の部品。ファイルの種類ごとのビューアーと、前後の移動・スワイプ・ダウンロードの口",
   "license": "MIT",
   "type": "module",
@@ -17,9 +17,9 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@3pino/app-kit-web": ">=0.1.0",
-    "@3pino/design-system": ">=0.4.1",
-    "@3pino/ui-kit-web": ">=0.3.0",
+    "@3pino/app-kit-web": ">=0.11.0",
+    "@3pino/design-system": ">=0.4.4",
+    "@3pino/ui-kit-web": ">=0.3.12",
     "@lucide/svelte": "^1.53.0",
     "pdfjs-dist": "^4.10.38",
     "svelte": "^5.57.0"
@@ -28,9 +28,9 @@
     "pdfjs-dist": { "optional": true }
   },
   "devDependencies": {
-    "@3pino/app-kit-web": "github:3pino/app-kit-web#v0.10.0",
-    "@3pino/design-system": "git+https://github.com/3pino/design-system.git#v0.4.3",
-    "@3pino/ui-kit-web": "github:3pino/ui-kit-web#v0.3.11",
+    "@3pino/app-kit-web": "github:3pino/app-kit-web#v0.11.0",
+    "@3pino/design-system": "github:3pino/design-system#v0.4.4",
+    "@3pino/ui-kit-web": "github:3pino/ui-kit-web#v0.3.12",
     "@lucide/svelte": "^1.53.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tsconfig/svelte": "^5.0.8",
