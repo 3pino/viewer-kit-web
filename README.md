@@ -1,6 +1,6 @@
 # @3pino/viewer-kit-web
 
-3pino のアプリの拡大表示（写真・PDF・テキスト・ライブ映像の全画面）の部品。前後の移動・左右のスワイプ・ピンチ・ダウンロードの口を持つ。Svelte 5 / TypeScript のソースのまま配る（ビルド済みの JS は出さない）。
+3pino のアプリの拡大表示（写真・PDF・テキスト・ライブ映像の全画面）の部品。前後の移動・左右のスワイプ・ピンチ・ダウンロード機能（保存処理の差し替えを含む）を持つ。Svelte 5 / TypeScript のソースのまま配る（ビルド済みの JS は出さない）。
 
 - `@3pino/viewer-kit-web/viewers`: 部品 `LightboxView`・`ImageViewer`・`PdfViewer`・`TextViewer`・`PdfThumb`・`CodeBlock`（色付きのテキストの箱。エクスプローラーのプレビューの欄も使う）と、既定の種類の表 `defaultViewers`。
 - `@3pino/viewer-kit-web/viewers/types`: 型（`LightboxItem`・`ViewerKind`・`ViewerProps`・`ViewerRegistry`・`TapMode`）と `adjacentItem`。
