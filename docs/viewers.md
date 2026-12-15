@@ -21,7 +21,7 @@
 
 ## 種類（kind）
 
-`ViewerKind` は文字列。どのファイルがどの種類かは、アプリが決める（例: disnans は `lib/viewers.ts` の `viewerKind`）。種類を足すには、`ViewerProps` を受ける部品を作り、`viewers` の表に入れる。
+`ViewerKind` は文字列。どのファイルがどの種類かは、アプリが決める（例: Disnans は `lib/viewers.ts` の `viewerKind`）。種類を足すには、`ViewerProps` を受ける部品を作り、`viewers` の表に入れる。
 
 ## テキスト
 
