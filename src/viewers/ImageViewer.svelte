@@ -3,6 +3,7 @@
   import { DOUBLE_TAP_ZOOM, IDENTITY_VIEW, MIN_ZOOM, clampView, pinchView, zoomAt, type Point, type ZoomView } from '@3pino/app-kit-web/core/zoom';
   import { zoomGesture, type GestureFrame } from '@3pino/app-kit-web/core/zoomGesture';
   import { isSmallImage, pixelScale } from './smallImage';
+  import { panByWheel, wheelDelta } from './wheelPan';
   import type { ViewerProps } from './types';
 
   // 画像のビューアー（拡大表示の中）。ピンチ・ダブルタップ・Ctrl+ホイールで拡大し、拡大中は 1 本指（マウスのドラッグ）で動かす。
@@ -67,6 +68,21 @@
     return clampView(v, stage, img);
   }
 
+  /**
+   * While zoomed, the plain wheel (and a two-finger scroll) moves the image, so the cut-off parts can be seen. Not zoomed, it is left alone.
+   * (Ctrl + wheel is the zoom: zoomGesture.) The listener is not passive, to stop the page behind from scrolling.
+   */
+  function wheelScroll(node: HTMLElement) {
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || !active || view.scale <= MIN_ZOOM) return;
+      e.preventDefault();
+      const { dx, dy } = wheelDelta(e);
+      view = fit(panByWheel(view, dx, dy));
+    };
+    node.addEventListener('wheel', onWheel, { passive: false });
+    return { destroy: () => node.removeEventListener('wheel', onWheel) };
+  }
+
   const gesture = {
     panOne: () => active && view.scale > MIN_ZOOM,
     start: () => {
@@ -106,7 +122,7 @@
   }}
 />
 
-<div class="image-viewer" class:zoomed role="presentation" bind:this={stageEl} use:zoomGesture={gesture}>
+<div class="image-viewer" class:zoomed role="presentation" bind:this={stageEl} use:zoomGesture={gesture} use:wheelScroll>
   <img
     bind:this={imgEl}
     class="image-viewer-image"

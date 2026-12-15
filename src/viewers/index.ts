@@ -10,6 +10,7 @@ export { default as CodeBlock } from './CodeBlock.svelte';
 export { PREVIEW_MAX_BYTES, PREVIEW_MAX_LINES, decodeTextBytes, headOf, looksLikeText, readHead, type HeadRead } from './textDecode';
 export { highlightCode, languageOf } from './highlight';
 export { isOpaqueName, isTextCandidate, isTextName } from './textKinds';
+export { panByWheel, wheelDelta } from './wheelPan';
 export { MAX_PIXEL_SCALE, SMALL_IMAGE_EDGE, isSmallImage, pixelScale } from './smallImage';
 export { default as PdfThumb } from './PdfThumb.svelte';
 export { loadPdfjs } from './pdfjs';

@@ -26,6 +26,50 @@ afterEach(async () => {
   document.body.innerHTML = '';
 });
 
+describe('ImageViewer: the wheel', () => {
+  function wheel(el: HTMLElement, init: WheelEventInit): WheelEvent {
+    const ev = new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init });
+    el.dispatchEvent(ev);
+    flushSync();
+    return ev;
+  }
+
+  /** An image shown at 1000 x 800 in a 1000 x 800 stage, zoomed to 2x by Ctrl + wheel */
+  function zoomed(): { stage: HTMLElement; img: HTMLImageElement } {
+    const s = show('photo.jpg', { w: 3000, h: 2400 });
+    Object.defineProperty(s.img, 'offsetWidth', { value: 1000, configurable: true });
+    Object.defineProperty(s.img, 'offsetHeight', { value: 800, configurable: true });
+    wheel(s.stage, { ctrlKey: true, deltaY: -140 }); // exp(0.7) = about 2x
+    expect(s.img.style.transform).toContain('scale(2');
+    return s;
+  }
+
+  it('moves a zoomed image with the plain wheel, to see the cut-off bottom', () => {
+    const { stage, img } = zoomed();
+    const before = img.style.transform;
+    const ev = wheel(stage, { deltaY: 100 });
+    expect(ev.defaultPrevented).toBe(true);
+    expect(img.style.transform).not.toBe(before);
+    // Turning down moves the image up: y is smaller
+    const y = (t: string) => Number(/translate\([^,]+, (-?[\d.]+)px\)/.exec(t)?.[1]);
+    expect(y(img.style.transform)).toBeLessThan(y(before));
+  });
+
+  it('does not move it beyond the edge', () => {
+    const { stage, img } = zoomed();
+    wheel(stage, { deltaY: 100000 });
+    const bottom = img.style.transform;
+    wheel(stage, { deltaY: 100 });
+    expect(img.style.transform).toBe(bottom);
+  });
+
+  it('leaves the plain wheel alone when the image is not zoomed', () => {
+    const { stage } = show('photo.jpg', { w: 3000, h: 2400 });
+    const ev = wheel(stage, { deltaY: 100 });
+    expect(ev.defaultPrevented).toBe(false);
+  });
+});
+
 describe('ImageViewer: small images', () => {
   it('enlarges a small image by a whole number and draws it without smoothing', () => {
     const { img } = show('dot.png', { w: 16, h: 16 });
