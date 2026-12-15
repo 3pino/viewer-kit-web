@@ -1,21 +1,23 @@
 # @3pino/viewer-kit-web
 
-3pino のアプリの拡大表示（写真・PDF・ライブ映像の全画面）の部品。前後の移動・左右のスワイプ・ピンチ・ダウンロードの口を持つ。Svelte 5 / TypeScript のソースのまま配る（ビルド済みの JS は出さない）。
+3pino のアプリの拡大表示（写真・PDF・テキスト・ライブ映像の全画面）の部品。前後の移動・左右のスワイプ・ピンチ・ダウンロードの口を持つ。Svelte 5 / TypeScript のソースのまま配る（ビルド済みの JS は出さない）。
 
-- `@3pino/viewer-kit-web/viewers`: 部品 `LightboxView`・`ImageViewer`・`PdfViewer`・`PdfThumb` と、既定の種類の表 `defaultViewers`。
+- `@3pino/viewer-kit-web/viewers`: 部品 `LightboxView`・`ImageViewer`・`PdfViewer`・`TextViewer`・`PdfThumb`・`CodeBlock`（色付きのテキストの箱。エクスプローラーのプレビューの欄も使う）と、既定の種類の表 `defaultViewers`。
 - `@3pino/viewer-kit-web/viewers/types`: 型（`LightboxItem`・`ViewerKind`・`ViewerProps`・`ViewerRegistry`・`TapMode`）と `adjacentItem`。
-- `@3pino/viewer-kit-web/viewers/<名前>`: `lightboxSwipe`・`pdfZoom`・`pdfjs`・`pdfThumb` などを個別に。
+- `@3pino/viewer-kit-web/viewers/<名前>`: `lightboxSwipe`・`pdfZoom`・`pdfjs`・`pdfThumb`・`textDecode`（文字の判定とデコード）・`highlight`（色付け）・`textKinds`（名前から文字かを見分ける）などを個別に。
 
 使い方と、アプリとの境界は [docs/viewers.md](docs/viewers.md)。
 
 ## 依存
 
-- 必須: `svelte` ^5.57、`@3pino/app-kit-web`（`core/zoom`・`core/zoomGesture`）、`@3pino/ui-kit-web`（`IconButton`）、`@3pino/design-system`（見た目のトークン）、`@lucide/svelte`。
+- 必須: `svelte` ^5.57、`@3pino/app-kit-web`（`core/zoom`・`core/zoomGesture`）、`@3pino/ui-kit-web`（`IconButton`）、`@3pino/design-system`（見た目のトークン）、`@lucide/svelte`、`highlight.js` ^11.12（テキストの色付け。言語は、見るときに 1 つずつ読み込む）。
 - 任意: `pdfjs-dist`（PDF を開くときだけ。写真だけのアプリは入れなくてよい）。
 
 ## 配り方
 
 取り込むアプリの `vite.config.ts` の `optimizeDeps.exclude` に入れる（事前バンドルは JS だけを想定するため）。試験で `vi.mock` を効かせるなら `server.deps.inline` にも入れる。
+
+`highlight.js` は、このパッケージの中から読まれるので、開発サーバーの事前バンドルに入らない（このパッケージは `exclude` しているため、中の import を探さない）。`optimizeDeps.include: ['highlight.js/lib/core', 'highlight.js/lib/languages/*']` も書く（書かないと、開発サーバーでは色が付かない。ビルドでは要らない）。
 
 ## 開発
 

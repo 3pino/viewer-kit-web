@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import { DOUBLE_TAP_ZOOM, IDENTITY_VIEW, MIN_ZOOM, clampView, pinchView, zoomAt, type Point, type ZoomView } from '@3pino/app-kit-web/core/zoom';
   import { zoomGesture, type GestureFrame } from '@3pino/app-kit-web/core/zoomGesture';
+  import { isSmallImage, pixelScale } from './smallImage';
   import type { ViewerProps } from './types';
 
   // 画像のビューアー（拡大表示の中）。ピンチ・ダブルタップ・Ctrl+ホイールで拡大し、拡大中は 1 本指（マウスのドラッグ）で動かす。
@@ -14,6 +15,19 @@
   let view = $state<ZoomView>({ ...IDENTITY_VIEW });
   let stageEl = $state<HTMLDivElement>();
   let imgEl = $state<HTMLImageElement>();
+  // A small image (128 px or less: most likely pixel art) is shown enlarged by a whole number and without smoothing.
+  // An SVG has no pixels of its own, so it is left alone
+  let natural = $state<{ w: number; h: number } | null>(null);
+  let stageSize = $state({ w: 0, h: 0 });
+  const small = $derived(natural !== null && !/\.svg$/i.test(alt) && isSmallImage(natural.w, natural.h));
+  const baseScale = $derived(small && natural ? pixelScale(natural.w, natural.h, Math.max(0, stageSize.w - 32), Math.max(0, stageSize.h - 96), 0.8) : 1);
+  function measure(): void {
+    stageSize = { w: stageEl?.clientWidth ?? 0, h: stageEl?.clientHeight ?? 0 };
+  }
+  $effect(() => {
+    void src;
+    natural = null;
+  });
   const transform = $derived(`translate(${view.x}px, ${view.y}px) scale(${view.scale})`);
   const zoomed = $derived(view.scale > MIN_ZOOM);
   /** 指の数が変わったときの表示（move はここからの変化） */
@@ -85,10 +99,30 @@
   };
 </script>
 
-<svelte:window onresize={() => (view = fit(view))} />
+<svelte:window
+  onresize={() => {
+    measure();
+    view = fit(view);
+  }}
+/>
 
 <div class="image-viewer" class:zoomed role="presentation" bind:this={stageEl} use:zoomGesture={gesture}>
-  <img bind:this={imgEl} class="image-viewer-image" {src} {alt} style:transform draggable="false" />
+  <img
+    bind:this={imgEl}
+    class="image-viewer-image"
+    class:image-viewer-pixelated={small}
+    {src}
+    {alt}
+    style:transform
+    style:width={small && natural && baseScale > 1 ? `${natural.w * baseScale}px` : undefined}
+    style:height={small && natural && baseScale > 1 ? `${natural.h * baseScale}px` : undefined}
+    draggable="false"
+    onload={(ev) => {
+      const img = ev.currentTarget as HTMLImageElement;
+      measure();
+      natural = { w: img.naturalWidth, h: img.naturalHeight };
+    }}
+  />
 </div>
 
 <style>
@@ -115,5 +149,8 @@
     border-radius: var(--radius-xs);
     box-shadow: var(--shadow-media);
     pointer-events: none;
+  }
+  .image-viewer-pixelated {
+    image-rendering: pixelated;
   }
 </style>

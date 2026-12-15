@@ -1,7 +1,7 @@
 {
   "name": "@3pino/viewer-kit-web",
-  "version": "0.1.1",
-  "description": "3pino のアプリの拡大表示（写真・PDF・ライブ映像の全画面）の部品。ファイルの種類ごとのビューアーと、前後の移動・スワイプ・ダウンロードの口",
+  "version": "0.2.0",
+  "description": "3pino のアプリの拡大表示（写真・PDF・テキスト・ライブ映像の全画面）の部品。ファイルの種類ごとのビューアーと、前後の移動・スワイプ・ダウンロードの口",
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -21,6 +21,7 @@
     "@3pino/design-system": ">=0.4.4",
     "@3pino/ui-kit-web": ">=0.3.12",
     "@lucide/svelte": "^1.53.0",
+    "highlight.js": "^11.12.0",
     "pdfjs-dist": "^4.10.38",
     "svelte": "^5.57.0"
   },
@@ -35,6 +36,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tsconfig/svelte": "^5.0.8",
     "@types/node": "^26.6.4",
+    "highlight.js": "^11.12.0",
     "jsdom": "^29.1.1",
     "pdfjs-dist": "4.10.38",
     "svelte": "^5.57.2",

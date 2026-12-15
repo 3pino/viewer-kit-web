@@ -3,8 +3,8 @@
 
 import type { Component } from 'svelte';
 
-/** ビューアーの種類（アプリごと。既定は 'image' と 'pdf'。アプリは string の値を足してよい） */
-export type ViewerKind = 'image' | 'pdf' | (string & {});
+/** ビューアーの種類（アプリごと。既定は 'image'・'pdf'・'text'。アプリは string の値を足してよい） */
+export type ViewerKind = 'image' | 'pdf' | 'text' | (string & {});
 
 /** 背景・画像のタップの扱い。'close'（既定）: 等倍の 1 回のタップで閉じる。'media': 画像の上のタップは閉じず onimagetap を呼ぶ */
 export type TapMode = 'close' | 'media';
