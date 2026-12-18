@@ -49,13 +49,14 @@
 
 <div class="text-viewer scroll">
   {#if phase === 'error'}
-    <p class="text-viewer-status" role="alert">{error}</p>
+    <p class="text-viewer-status selectable" role="alert">{error}</p>
   {:else if phase === 'binary'}
     <p class="text-viewer-status" role="alert">テキストとして表示できません</p>
   {:else if phase === 'loading'}
     <p class="text-viewer-status">読み込み中…</p>
   {:else}
-    <div class="text-viewer-page">
+    <!-- 文字のファイルの中身は、読んで写せるようにする（UI の文字を選ばせないアプリでも） -->
+    <div class="text-viewer-page selectable">
       {#if text === ''}
         <p class="text-viewer-empty">空のファイルです</p>
       {:else}
