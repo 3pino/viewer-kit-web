@@ -26,7 +26,7 @@
   },
   "files": [
     "src",
-    "docs",
+    "development",
     "!src/**/*.test.ts",
     "!src/test-support",
     "README.md",
@@ -51,7 +51,7 @@
     }
   },
   "devDependencies": {
-    "@3pino/app-kit-web": "github:3pino/app-kit-web#v0.17.1",
+    "@3pino/app-kit-web": "github:3pino/app-kit-web#v0.17.2",
     "@3pino/design-system": "github:3pino/design-system#v0.7.0",
     "@3pino/ui-kit-web": "github:3pino/ui-kit-web#v0.4.3",
     "@lucide/svelte": "^1.53.0",
