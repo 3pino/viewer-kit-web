@@ -1,12 +1,14 @@
 # @3pino/viewer-kit-web
 
+最終更新: v0.2.3
+
 3pino のアプリの拡大表示（写真・PDF・テキスト・ライブ映像の全画面）の部品。前後の移動・左右のスワイプ・ピンチ・ダウンロード機能（保存処理の差し替えを含む）を持つ。Svelte 5 / TypeScript のソースのまま配る（ビルド済みの JS は出さない）。
 
 - `@3pino/viewer-kit-web/viewers`: 部品 `LightboxView`・`ImageViewer`・`PdfViewer`・`TextViewer`・`PdfThumb`・`CodeBlock`（色付きのテキストの箱。エクスプローラーのプレビューの欄も使う）と、既定の種類の表 `defaultViewers`。
 - `@3pino/viewer-kit-web/viewers/types`: 型（`LightboxItem`・`ViewerKind`・`ViewerProps`・`ViewerRegistry`・`TapMode`）と `adjacentItem`。
-- `@3pino/viewer-kit-web/viewers/<名前>`: `lightboxSwipe`・`pdfZoom`・`pdfjs`・`pdfThumb`・`textDecode`（文字の判定とデコード）・`highlight`（色付け）・`textKinds`（名前から文字かを見分ける）などを個別に。
+- `@3pino/viewer-kit-web/viewers/<名前>`: `lightboxSwipe`・`pdfZoom`・`pdfjs`・`pdfThumb`・`textDecode`（文字の判定とデコード）・`highlight`（色付け）・`textKinds`（名前から文字かを見分ける）・`smallImage`（小さい画像の拡大率）・`wheelPan`（ホイールでの移動）を個別に。
 
-使い方と、アプリとの境界は [docs/viewers.md](docs/viewers.md)。
+使い方と、アプリとの境界は [development/viewers.md](development/viewers.md)。
 
 ## 依存
 
@@ -27,7 +29,7 @@ npm run check   # svelte-check
 npm test        # vitest（jsdom）
 ```
 
-依存の `@3pino/app-kit-web`・`@3pino/ui-kit-web`・`@3pino/design-system` は、開発では隣のリポジトリを `file:` で指す。公開のときはタグの版に戻す。
+依存の `@3pino/app-kit-web`・`@3pino/ui-kit-web`・`@3pino/design-system` は、`devDependencies` で GitHub のタグに固定している。
 
 ## ライセンス
 
