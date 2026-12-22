@@ -64,7 +64,7 @@
       {/if}
     </div>
     {#if truncated}
-      <p class="text-viewer-more">先頭 1 MB だけを表示しています</p>
+      <p class="text-viewer-more">先頭 1 MB のみ表示しています</p>
     {/if}
   {/if}
 </div>
