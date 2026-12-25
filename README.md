@@ -25,6 +25,7 @@
 
 ```sh
 npm install
+git config core.hooksPath .githooks   # 一度だけ。commit の前に誤字、push の前に CI の検査（コンパイルの要らないもの）を動かす
 npm run check   # svelte-check
 npm test        # vitest（jsdom）
 ```
