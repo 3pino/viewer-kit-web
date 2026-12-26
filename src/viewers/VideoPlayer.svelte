@@ -25,9 +25,11 @@
     element?: HTMLVideoElement | null;
   } = $props();
 
+  // 親が同じファイルの値を渡し直しても（一覧の読み直しなど）、再生を最初からにしない
+  const url = $derived(src);
   /** 再生できなかったもの。別のファイルに移れば、また試す */
   let failedSrc = $state<string | null>(null);
-  const failed = $derived(failedSrc === src);
+  const failed = $derived(failedSrc === url);
 
   /** 読み込みをやめて、デコーダとバッファを手放す */
   function unload(video: HTMLVideoElement): void {
@@ -36,17 +38,19 @@
     video.load();
   }
 
+  const loading = $derived(active);
+
   $effect(() => {
     const video = element;
-    const url = src;
-    if (!video || !active) return;
+    const file = url;
+    if (!video || !loading) return;
     failedSrc = null;
     let done = false;
     let release: PlayableSource['release'];
     const resolve = untrack(() => source);
-    if (!resolve) video.src = url;
+    if (!resolve) video.src = file;
     else
-      resolve(url).then(
+      resolve(file).then(
         (playable) => {
           // 待つ間に離れたら、すぐ返す
           if (done) return playable.release?.();
@@ -54,7 +58,7 @@
           video.src = playable.url;
         },
         () => {
-          if (!done) failedSrc = url;
+          if (!done) failedSrc = file;
         },
       );
     return () => {
@@ -67,7 +71,7 @@
   function fail(): void {
     // 読み込みをやめたあとに届くイベントは、扱わない
     if (!element?.getAttribute('src')) return;
-    failedSrc = src;
+    failedSrc = url;
     unload(element);
   }
 </script>
