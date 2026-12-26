@@ -61,6 +61,8 @@
 
   /** The file that has had its turn to start by itself; forgotten when the player leaves the view */
   let turned: string | null = null;
+  /** The load under way is to start once its metadata is there */
+  let starting = false;
   $effect(() => {
     if (!shown) turned = null;
   });
@@ -74,13 +76,12 @@
     turned = file;
     if (away) return;
     failedSrc = null;
+    starting = start;
     let done = false;
     let release: PlayableSource['release'];
     const load = (playableUrl: string) => {
       applyVideoSound(video);
       video.src = playableUrl;
-      // A refusal leaves it paused, with the controls
-      if (start) void video.play()?.catch(() => {});
     };
     const resolve = untrack(() => source);
     if (!resolve) load(file);
@@ -112,6 +113,10 @@
     if (video.videoWidth === 0 && !MAY_BE_SOUND_ONLY.test(label)) return fail();
     if (resume?.src === url) video.currentTime = resume.time;
     resume = null;
+    // Not before this: play() right after src makes WebKitGTK download an HTTP video whole into /var/tmp before it is watched
+    // (the relay of Fixplor's network places). A refusal leaves it paused, with the controls
+    if (starting) void video.play()?.catch(() => {});
+    starting = false;
   }
 
   function fail(): void {
