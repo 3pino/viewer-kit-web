@@ -1,4 +1,4 @@
-// 拡大表示（components/Lightbox.svelte）の、左右のスワイプで前後へ移るかの決まり
+// 拡大表示（components/Lightbox.svelte）の、左右のスワイプで前後へ移るかの判定
 
 /** 前後のファイルの間の空き（px） */
 export const SLIDE_GAP = 24;

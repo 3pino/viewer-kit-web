@@ -1,6 +1,6 @@
 {
   "name": "@3pino/viewer-kit-web",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "3pino のアプリの拡大表示（写真・PDF・テキスト・ライブ映像の全画面）の部品。ファイルの種類ごとのビューアーと、前後の移動・スワイプ・ダウンロードの処理",
   "license": "MIT",
   "type": "module",
@@ -51,8 +51,8 @@
     }
   },
   "devDependencies": {
-    "@3pino/app-kit-web": "github:3pino/app-kit-web#v0.20.3",
-    "@3pino/design-system": "github:3pino/design-system#v0.10.0",
+    "@3pino/app-kit-web": "github:3pino/app-kit-web#v0.21.0",
+    "@3pino/design-system": "github:3pino/design-system#v0.10.1",
     "@3pino/ui-kit-web": "github:3pino/ui-kit-web#v0.6.0",
     "@lucide/svelte": "^1.53.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",

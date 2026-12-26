@@ -1,4 +1,4 @@
-// 拡大表示（写真・PDF・テキスト・ライブの映像の全画面）の部品と決まり。
+// 拡大表示（写真・PDF・テキスト・ライブの映像の全画面）の部品と共通の処理。
 // 個別に読むなら `@3pino/viewer-kit-web/viewers/<名前>`。既定の部品の一覧は defaultViewers。
 export * from './types';
 export { swipeOutcome, SLIDE_GAP, SWIPE_EDGE_RESISTANCE } from './lightboxSwipe';
