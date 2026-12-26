@@ -5,7 +5,8 @@
   import type { PlayableSource, VideoSource } from './types';
 
   // 動画のプレイヤー（再生・一時停止・位置・音量・全画面は、WebView の <video controls>）。拡大表示の VideoViewer と、一覧の横のプレビューの欄が使う。
-  // 出している間だけ読み込む。隠れたら（別のファイルへ移る・閉じる・部品を外す）、再生を止めて読み込みも手放し、画面が隠れたら一時停止する。
+  // 出している間だけ読み込む。別のファイルへ移る・閉じる・部品を外す・画面が隠れる（最小化、他のアプリへの切り替え）と、再生を
+  // 止めて読み込みも手放す。画面に戻ったら読み直し、停めた位置から続けられる。
   // 再生できないもの（対応していない形式・壊れたファイル・映像を出せないもの）は、短い案内と「開く」に替える
   let {
     src,
@@ -31,6 +32,16 @@
   let failedSrc = $state<string | null>(null);
   const failed = $derived(failedSrc === url);
 
+  /** 画面が隠れている */
+  let away = $state(document.hidden);
+  /** 画面が隠れたときの位置 */
+  let resume: { src: string; time: number } | null = null;
+
+  function onvisibility(): void {
+    if (document.hidden && element?.getAttribute('src')) resume = { src: url, time: element.currentTime };
+    away = document.hidden;
+  }
+
   /** 読み込みをやめて、デコーダとバッファを手放す */
   function unload(video: HTMLVideoElement): void {
     video.pause();
@@ -38,7 +49,7 @@
     video.load();
   }
 
-  const loading = $derived(active);
+  const loading = $derived(active && !away);
 
   $effect(() => {
     const video = element;
@@ -68,6 +79,12 @@
     };
   });
 
+  function loaded(video: HTMLVideoElement): void {
+    if (video.videoWidth === 0) return fail();
+    if (resume?.src === url) video.currentTime = resume.time;
+    resume = null;
+  }
+
   function fail(): void {
     // 読み込みをやめたあとに届くイベントは、扱わない
     if (!element?.getAttribute('src')) return;
@@ -76,7 +93,7 @@
   }
 </script>
 
-<svelte:document onvisibilitychange={() => document.hidden && element?.pause()} />
+<svelte:document onvisibilitychange={onvisibility} />
 
 {#if failed}
   <div class="media-failed" role="alert">
@@ -98,7 +115,7 @@
   playsinline
   preload="metadata"
   onerror={fail}
-  onloadedmetadata={(ev) => ev.currentTarget.videoWidth === 0 && fail()}
+  onloadedmetadata={(ev) => loaded(ev.currentTarget)}
 ></video>
 
 <style>

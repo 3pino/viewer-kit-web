@@ -132,12 +132,23 @@ describe('VideoViewer', () => {
     expect(calls).toEqual([]);
   });
 
-  it('画面が隠れたら一時停止する', () => {
+  it('画面が隠れたら停めて手放し、戻ったら読み直して同じ位置にする', () => {
     openLightbox([video('a.mp4')]);
+    const el = current();
+    let time = 12;
+    Object.defineProperty(el, 'currentTime', { configurable: true, get: () => time, set: (v: number) => (time = v) });
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
     calls = [];
-    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
     document.dispatchEvent(new Event('visibilitychange'));
-    expect(calls).toEqual(['pause a.mp4']);
+    flushSync();
+    expect(calls).toEqual(['pause a.mp4', 'load -']);
+    time = 0;
+    hidden.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    flushSync();
+    expect(el.getAttribute('src')).toBe('a.mp4');
+    metadata(el, 320);
+    expect(time).toBe(12);
   });
 
   it('背景のタップで閉じ、プレイヤーの上では閉じない', () => {
