@@ -80,7 +80,7 @@ describe('VideoViewer', () => {
     expect(el.getAttribute('src')).toBeNull();
   });
 
-  it('同じファイルが渡され直しても（一覧の読み直し）、読み込み直さない', () => {
+  it('同じファイルが渡され直しても（一覧の再読み込み）、読み込み直さない', () => {
     const box = openLightbox([video('a.mp4')]);
     calls = [];
     box.current = video('a.mp4');
@@ -132,7 +132,7 @@ describe('VideoViewer', () => {
     expect(calls).toEqual([]);
   });
 
-  it('画面が隠れたら停めて手放し、戻ったら読み直して同じ位置にする', () => {
+  it('画面が隠れたら停めて手放し、戻ったら再読み込みして同じ位置にする', () => {
     openLightbox([video('a.mp4')]);
     const el = current();
     let time = 12;
