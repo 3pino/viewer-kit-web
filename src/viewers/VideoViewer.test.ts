@@ -80,6 +80,15 @@ describe('VideoViewer', () => {
     expect(el.getAttribute('src')).toBeNull();
   });
 
+  it('同じファイルが渡され直しても（一覧の読み直し）、読み込み直さない', () => {
+    const box = openLightbox([video('a.mp4')]);
+    calls = [];
+    box.current = video('a.mp4');
+    flushSync();
+    expect(calls).toEqual([]);
+    expect(current().getAttribute('src')).toBe('a.mp4');
+  });
+
   it('再生できないときは、短い案内と、上のバーと同じ操作のボタンを出す', () => {
     const box = openLightbox([video('a.wmv')]);
     const el = current();
