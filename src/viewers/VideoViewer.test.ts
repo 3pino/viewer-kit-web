@@ -5,6 +5,7 @@ import LightboxHost from '../test-support/LightboxHost.svelte';
 import { LightboxBox } from '../test-support/lightboxBox.svelte';
 import VideoPlayer from './VideoPlayer.svelte';
 import { SLIDE_GAP } from './lightboxSwipe';
+import { setVideoSound, watchVideoSound } from './videoSound';
 import type { LightboxItem, VideoSource } from './types';
 
 // 動画のビューアー。jsdom は再生できないので、load・play・pause を差し替えて、読み込みの開始と手放し・案内・操作の通り道を確認する
@@ -18,6 +19,7 @@ let target: HTMLElement;
 
 beforeEach(() => {
   calls = [];
+  setVideoSound({ muted: true, volume: 1 });
   const name = (el: HTMLMediaElement) => el.getAttribute('src') ?? '-';
   vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(function (this: HTMLMediaElement) {
     calls.push(`load ${name(this)}`);
@@ -219,6 +221,130 @@ describe('VideoViewer', () => {
     flushSync();
     expect(box.current?.src).toBe('a.mp4');
     delete (document as { fullscreenElement?: unknown }).fullscreenElement;
+  });
+});
+
+describe('autoplay and sound', () => {
+  const plays = () => calls.filter((c) => c.startsWith('play '));
+  const sound = (el: HTMLVideoElement) => ({ muted: el.muted, volume: el.volume });
+
+  /** Moves to the previous or next file, as the arrow keys do */
+  function arrow(key: 'ArrowLeft' | 'ArrowRight'): void {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    vi.advanceTimersByTime(300);
+    flushSync();
+  }
+
+  /** Hides and shows the screen */
+  function screen(): (visible: boolean) => void {
+    const hidden = vi.spyOn(document, 'hidden', 'get');
+    return (visible) => {
+      hidden.mockReturnValue(!visible);
+      document.dispatchEvent(new Event('visibilitychange'));
+      flushSync();
+    };
+  }
+
+  it('starts by itself, muted, when the lightbox opens it', () => {
+    openLightbox([video('a.mp4'), video('b.mp4')]);
+    expect(plays()).toEqual(['play a.mp4']);
+    expect(sound(current())).toEqual({ muted: true, volume: 1 });
+  });
+
+  it('starts the video moved to, also on the way back', () => {
+    vi.useFakeTimers();
+    openLightbox([video('a.mp4'), video('b.mp4')]);
+    arrow('ArrowRight');
+    arrow('ArrowLeft');
+    expect(plays()).toEqual(['play a.mp4', 'play b.mp4', 'play a.mp4']);
+  });
+
+  it('keeps the sound the user set for the videos opened next', async () => {
+    vi.useFakeTimers();
+    const box = openLightbox([video('a.mp4'), video('b.mp4')]);
+    current().muted = false;
+    current().volume = 0.4;
+    arrow('ArrowRight');
+    expect(current().getAttribute('src')).toBe('b.mp4');
+    expect(sound(current())).toEqual({ muted: false, volume: 0.4 });
+    // A lightbox opened later has new players
+    box.current = null;
+    flushSync();
+    await unmount(instance!);
+    openLightbox([video('c.mp4')]);
+    expect(sound(current())).toEqual({ muted: false, volume: 0.4 });
+    expect(plays().at(-1)).toBe('play c.mp4');
+  });
+
+  it('tells a watcher what the user changed, and takes over a sound set elsewhere', () => {
+    vi.useFakeTimers();
+    const changed = vi.fn();
+    const stop = watchVideoSound(changed);
+    openLightbox([video('a.mp4'), video('b.mp4')]);
+    expect(changed).not.toHaveBeenCalled();
+    current().muted = false;
+    expect(changed.mock.calls).toEqual([[{ muted: false, volume: 1 }]]);
+    setVideoSound({ muted: true, volume: 0.2 });
+    arrow('ArrowRight');
+    expect(sound(current())).toEqual({ muted: true, volume: 0.2 });
+    expect(changed).toHaveBeenCalledOnce();
+    stop();
+    current().muted = false;
+    expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it('does not start again when the same file is passed again after a pause', () => {
+    const box = openLightbox([video('a.mp4')]);
+    current().pause();
+    box.current = video('a.mp4');
+    flushSync();
+    expect(plays()).toEqual(['play a.mp4']);
+  });
+
+  it('does not start when the screen comes back, but the next video does', () => {
+    vi.useFakeTimers();
+    openLightbox([video('a.mp4'), video('b.mp4')]);
+    const show = screen();
+    show(false);
+    show(true);
+    expect(current().getAttribute('src')).toBe('a.mp4');
+    expect(plays()).toEqual(['play a.mp4']);
+    arrow('ArrowRight');
+    expect(plays()).toEqual(['play a.mp4', 'play b.mp4']);
+  });
+
+  it('does not start a video that was still being prepared when the screen was hidden', async () => {
+    const ready: (() => void)[] = [];
+    instance = mount(VideoPlayer, {
+      target,
+      props: { src: 'a.mp4', label: 'a.mp4', autoplay: true, source: (src: string) => new Promise((resolve) => ready.push(() => resolve({ url: src }))) },
+    });
+    flushSync();
+    const show = screen();
+    show(false);
+    show(true);
+    ready.forEach((run) => run());
+    await vi.waitFor(() => expect(sources()).toEqual(['a.mp4']));
+    expect(plays()).toEqual([]);
+  });
+
+  it('stays paused without a notice when the WebView refuses to start it', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => Promise.reject(new DOMException('refused', 'NotAllowedError')));
+    openLightbox([video('a.mp4')]);
+    await Promise.resolve();
+    flushSync();
+    expect(play).toHaveBeenCalledOnce();
+    expect(target.querySelector('[role="alert"]')).toBeNull();
+    expect(current().getAttribute('src')).toBe('a.mp4');
+  });
+
+  it('does not start by itself without autoplay (the preview pane), and is muted there as well', () => {
+    instance = mount(VideoPlayer, { target, props: { src: 'a.mp4', label: 'a.mp4' } });
+    flushSync();
+    const el = target.querySelector('video')!;
+    expect(el.getAttribute('src')).toBe('a.mp4');
+    expect(sound(el)).toEqual({ muted: true, volume: 1 });
+    expect(plays()).toEqual([]);
   });
 });
 

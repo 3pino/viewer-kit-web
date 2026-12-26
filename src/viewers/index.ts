@@ -8,6 +8,7 @@ export { default as PdfViewer } from './PdfViewer.svelte';
 export { default as TextViewer } from './TextViewer.svelte';
 export { default as VideoViewer } from './VideoViewer.svelte';
 export { default as VideoPlayer } from './VideoPlayer.svelte';
+export { setVideoSound, watchVideoSound, type VideoSound } from './videoSound';
 export { default as CodeBlock } from './CodeBlock.svelte';
 export { PREVIEW_MAX_BYTES, PREVIEW_MAX_LINES, decodeTextBytes, headOf, looksLikeText, readHead, type HeadRead } from './textDecode';
 export { highlightCode, languageOf } from './highlight';
