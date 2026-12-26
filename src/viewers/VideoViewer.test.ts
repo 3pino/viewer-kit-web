@@ -113,6 +113,13 @@ describe('VideoViewer', () => {
     expect(target.querySelector('[role="alert"]')).not.toBeNull();
   });
 
+  it.each(['a.mp4', 'a.WebM', 'a.m4v'])('音声のみの可能性がある形式は、映像が無くてもそのまま再生する（%s）', (name) => {
+    openLightbox([video(name)]);
+    metadata(current(), 0);
+    expect(target.querySelector('[role="alert"]')).toBeNull();
+    expect(current().getAttribute('src')).toBe(name);
+  });
+
   it('映像があれば、案内は出さない', () => {
     openLightbox([video('a.mp4')]);
     metadata(current(), 320);
@@ -120,15 +127,25 @@ describe('VideoViewer', () => {
     expect(current().hidden).toBe(false);
   });
 
-  it('Space は再生と一時停止。プレイヤーの上とボタンの上では、何もしない', () => {
+  it('Space は再生と一時停止。プレイヤーにフォーカスがあっても切り替える。ボタンの上では、ボタンに任せる', () => {
     openLightbox([video('a.mp4')]);
-    const space = (on: EventTarget) => on.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    const space = (on: EventTarget) => {
+      const ev = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+      on.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    };
     calls = [];
-    space(window);
+    expect(space(document.body)).toBe(true);
     expect(calls).toEqual(['play a.mp4']);
+    // プレイヤー自身のキーの操作には渡さない（二重に切り替えない）
+    const own = vi.fn();
+    current().addEventListener('keydown', own);
     calls = [];
-    space(current());
-    space(target.querySelector('.lightbox-close')!);
+    expect(space(current())).toBe(true);
+    expect(calls).toEqual(['play a.mp4']);
+    expect(own).not.toHaveBeenCalled();
+    calls = [];
+    expect(space(target.querySelector('.lightbox-close')!)).toBe(false);
     expect(calls).toEqual([]);
   });
 
@@ -136,17 +153,25 @@ describe('VideoViewer', () => {
     openLightbox([video('a.mp4')]);
     const el = current();
     let time = 12;
+    let ready = 1;
     Object.defineProperty(el, 'currentTime', { configurable: true, get: () => time, set: (v: number) => (time = v) });
-    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    Object.defineProperty(el, 'readyState', { configurable: true, get: () => ready });
+    const hidden = vi.spyOn(document, 'hidden', 'get');
+    const show = (visible: boolean) => {
+      hidden.mockReturnValue(!visible);
+      document.dispatchEvent(new Event('visibilitychange'));
+      flushSync();
+    };
     calls = [];
-    document.dispatchEvent(new Event('visibilitychange'));
-    flushSync();
+    show(false);
     expect(calls).toEqual(['pause a.mp4', 'load -']);
     time = 0;
-    hidden.mockReturnValue(false);
-    document.dispatchEvent(new Event('visibilitychange'));
-    flushSync();
+    ready = 0;
+    show(true);
     expect(el.getAttribute('src')).toBe('a.mp4');
+    // 読み込みが終わる前にもう一度隠れても、覚えた位置は残る
+    show(false);
+    show(true);
     metadata(el, 320);
     expect(time).toBe(12);
   });

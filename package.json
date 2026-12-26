@@ -1,6 +1,6 @@
 {
   "name": "@3pino/viewer-kit-web",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "3pino のアプリの拡大表示（写真・PDF・テキスト・動画・ライブ映像の全画面）の部品。ファイルの種類ごとのビューアーと、前後の移動・スワイプ・ダウンロードの処理",
   "license": "MIT",
   "type": "module",

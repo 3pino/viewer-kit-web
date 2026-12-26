@@ -21,17 +21,20 @@
     return () => el.removeEventListener('touchstart', keep);
   });
 
+  // プレイヤーを押した後は <video> にフォーカスがあり、WebKitGTK は Space を扱わないので、プレイヤーの上でもここで切り替える。
+  // 先に受けて伝わらないようにするので、Space を扱う WebView でも、二重には切り替わらない
   function onKey(ev: KeyboardEvent): void {
     if (!active || ev.key !== ' ' || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey) return;
-    // プレイヤーの上では WebView の操作、ボタンの上ではそのボタンに任せる
-    if (!video?.getAttribute('src') || ev.target === video || (ev.target instanceof Element && ev.target.closest('button, a'))) return;
+    // ボタンの上では、そのボタンに任せる
+    if (!video?.getAttribute('src') || (ev.target instanceof Element && ev.target.closest('button, a'))) return;
     ev.preventDefault();
+    ev.stopPropagation();
     if (video.paused) void video.play()?.catch(() => {});
     else video.pause();
   }
 </script>
 
-<svelte:window onkeydown={onKey} />
+<svelte:window onkeydowncapture={onKey} />
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="video-viewer" onclick={(ev) => ev.target === ev.currentTarget && ontap?.()}>
