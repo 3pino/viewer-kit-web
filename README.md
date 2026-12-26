@@ -1,18 +1,18 @@
 # @3pino/viewer-kit-web
 
-最終更新: v0.2.5
+最終更新: v0.2.7
 
-3pino のアプリの拡大表示（写真・PDF・テキスト・ライブ映像の全画面）の部品。前後の移動・左右のスワイプ・ピンチ・ダウンロード機能（保存処理の差し替えを含む）を持つ。Svelte 5 / TypeScript のソースのまま配る（ビルド済みの JS は出さない）。
+3pino のアプリの拡大表示（写真・PDF・テキスト・動画・ライブ映像の全画面）の部品。前後の移動・左右のスワイプ・ピンチ・ダウンロード機能（保存処理の差し替えを含む）を持つ。Svelte 5 / TypeScript のソースのまま配る（ビルド済みの JS は出さない）。
 
-- `@3pino/viewer-kit-web/viewers`: 部品 `LightboxView`・`ImageViewer`・`PdfViewer`・`TextViewer`・`PdfThumb`・`CodeBlock`（色付きのテキストの箱。エクスプローラーのプレビューの欄も使う）と、既定の種類の表 `defaultViewers`。
-- `@3pino/viewer-kit-web/viewers/types`: 型（`LightboxItem`・`ViewerKind`・`ViewerProps`・`ViewerRegistry`・`TapMode`）と `adjacentItem`。
+- `@3pino/viewer-kit-web/viewers`: 部品 `LightboxView`・`ImageViewer`・`PdfViewer`・`TextViewer`・`VideoViewer`・`VideoPlayer`（動画のプレイヤー）・`PdfThumb`・`CodeBlock`（色付きのテキストの箱。エクスプローラーのプレビューの欄も使う）と、既定の種類の表 `defaultViewers`。
+- `@3pino/viewer-kit-web/viewers/types`: 型（`LightboxItem`・`ViewerKind`・`ViewerProps`・`ViewerRegistry`・`TapMode`・`PlayableSource`・`VideoSource`）と `adjacentItem`。
 - `@3pino/viewer-kit-web/viewers/<名前>`: `lightboxSwipe`・`pdfZoom`・`pdfjs`・`pdfThumb`・`textDecode`（文字の判定とデコード）・`highlight`（色付け）・`textKinds`（名前から文字かを見分ける）・`smallImage`（小さい画像の拡大率）・`wheelPan`（ホイールでの移動）を個別に。
 
 使い方と、アプリとの境界は [development/viewers.md](development/viewers.md)。
 
 ## 依存
 
-- 必須: `svelte` ^5.57、`@3pino/app-kit-web`（`core/zoom`・`core/zoomGesture`）、`@3pino/ui-kit-web`（`IconButton`）、`@3pino/design-system`（見た目のトークン）、`@lucide/svelte`、`highlight.js` ^11.12（テキストの色付け。言語は、見るときに 1 つずつ読み込む）。
+- 必須: `svelte` ^5.57、`@3pino/app-kit-web`（`core/zoom`・`core/zoomGesture`）、`@3pino/ui-kit-web`（`IconButton`・`Button`）、`@3pino/design-system`（見た目のトークン）、`@lucide/svelte`、`highlight.js` ^11.12（テキストの色付け。言語は、見るときに 1 つずつ読み込む）。
 - 任意: `pdfjs-dist`（PDF を開くときだけ。写真だけのアプリは入れなくてよい）。
 
 ## 配り方

@@ -13,6 +13,7 @@
   // 拡大表示（全画面）。ファイルの種類ごとの見え方・拡大はビューアー（components/viewers/）が受け持ち、
   // ここは前後の切り替え（←→ キー・ボタン・1 本指の左右のスワイプ）・ファイル名・ダウンロード・閉じるを受け持つ。
   // 前後の切り替えは、ビューアーが等倍のときだけ（拡大中の 1 本指・←→ は、ビューアーの移動・スクロールに使う）。
+  // 中の要素（動画）が全画面の間は、←→・Escape・スワイプを受けない（プレイヤーと WebView の操作）。
   // スワイプの間は、指に合わせて前後のファイルが横から出てくる（前後のビューアーも隣に置いておく）
 
   let {
@@ -29,6 +30,7 @@
     onmediatap,
     download = true,
     ondownload,
+    openLabel,
     viewers,
     errorText,
     class: className = '',
@@ -58,6 +60,8 @@
     download?: boolean;
     /** ダウンロードを押したとき。true を返したら（アプリが保存した）すぐ閉じる。false なら、ブラウザの既定の保存の後に閉じる */
     ondownload?: (ev: MouseEvent, item: LightboxItem) => boolean;
+    /** ビューアーが表示できないファイルに出す、開くボタンの名前（押すと、ダウンロードと同じ）。省くと「ダウンロード」 */
+    openLabel?: string;
     /** 種類 → ビューアーの部品（アプリが決める。既定の部品は @3pino/viewer-kit-web/viewers の defaultViewers） */
     viewers: ViewerRegistry;
     /** 読めなかったときの文（アプリが決める。無ければ既定の文）。ビューアーへそのまま渡す */
@@ -86,6 +90,7 @@
   let sliding = $state(false);
   let slideTimer: ReturnType<typeof setTimeout> | undefined;
   let rootEl = $state<HTMLElement | null>(null);
+  let downloadEl = $state<HTMLAnchorElement | null>(null);
   $effect(() => {
     element = rootEl;
   });
@@ -143,7 +148,7 @@
   let swipe: { x: number; y: number; t: number; axis: 'x' | 'y' | null } | null = null;
 
   function onTouchStart(e: TouchEvent): void {
-    if (e.touches.length !== 1 || zoomed || sliding) {
+    if (e.touches.length !== 1 || zoomed || sliding || document.fullscreenElement) {
       // 2 本指になったら（ピンチ）、スワイプはやめて元に戻す
       if (swipe?.axis === 'x') settle();
       swipe = null;
@@ -198,7 +203,7 @@
 
   /** ← → キーで前後へ（等倍のときだけ）。拡大表示が開いている間は、入力欄などより先に受ける（その分は伝えない） */
   function onKeyCapture(e: KeyboardEvent): void {
-    if (!open || !navigable || !item || zoomed || e.isComposing) return;
+    if (!open || !navigable || !item || zoomed || e.isComposing || document.fullscreenElement) return;
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
@@ -229,7 +234,7 @@
   });
 </script>
 
-<svelte:window onkeydown={(e) => closeOnEscape && e.key === 'Escape' && open && close()} onkeydowncapture={onKeyCapture} />
+<svelte:window onkeydown={(e) => closeOnEscape && e.key === 'Escape' && open && !document.fullscreenElement && close()} onkeydowncapture={onKeyCapture} />
 
 {#if open}
   {@const lb = item}
@@ -254,6 +259,8 @@
             ontap={close}
             {tapMode}
             onimagetap={onmediatap}
+            onopen={chrome && download && s.offset === 0 ? () => downloadEl?.click() : undefined}
+            {openLabel}
           />
         </div>
       {/each}
@@ -271,7 +278,7 @@
         {#if title}{@render title()}{:else}<span class="lightbox-file-name">{lb?.alt ?? ''}</span>{/if}
         {#if actions}{@render actions()}{/if}
         {#if download && lb}
-          <a class="icon-btn lightbox-download" href={lb.downloadUrl} download={lb.alt} target="_blank" rel="noopener" aria-label="ダウンロード" onclick={(ev) => onDownload(ev, lb)}
+          <a bind:this={downloadEl} class="icon-btn lightbox-download" href={lb.downloadUrl} download={lb.alt} target="_blank" rel="noopener" aria-label="ダウンロード" onclick={(ev) => onDownload(ev, lb)}
             ><Download size={20} /></a
           >
         {/if}
