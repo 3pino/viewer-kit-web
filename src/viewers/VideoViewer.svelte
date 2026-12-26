@@ -2,8 +2,9 @@
   import VideoPlayer from './VideoPlayer.svelte';
   import type { ViewerProps, VideoSource } from './types';
 
-  // 動画のビューアー（拡大表示の中）。前後の切り替えは画像と同じ（←→ キー・ボタン・左右のスワイプ）で、背景のタップで閉じる。
-  // Space は再生と一時停止。指の動きのうち、プレイヤーの下の操作の帯から始まるものは、位置の移動に使う
+  // The video viewer (inside the lightbox). A video starts by itself when it comes into view. Moving between files is the same as
+  // for images (←→ keys, buttons, horizontal swipe), and a tap on the backdrop closes. Space plays and pauses. A finger movement
+  // that starts on the control band at the bottom of the player moves the position
   let { src, alt, active, ontap, onopen, openLabel, source }: ViewerProps & { source?: VideoSource } = $props();
   let video = $state<HTMLVideoElement | null>(null);
 
@@ -38,7 +39,7 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="video-viewer" onclick={(ev) => ev.target === ev.currentTarget && ontap?.()}>
-  <VideoPlayer {src} label={alt} {active} {source} {onopen} {openLabel} bind:element={video} />
+  <VideoPlayer {src} label={alt} {active} autoplay {source} {onopen} {openLabel} bind:element={video} />
 </div>
 
 <style>

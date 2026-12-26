@@ -2,17 +2,23 @@
   import { untrack } from 'svelte';
   import VideoOff from '@lucide/svelte/icons/video-off';
   import Button from '@3pino/ui-kit-web/Button.svelte';
+  import { applyVideoSound, keepVideoSound } from './videoSound';
   import type { PlayableSource, VideoSource } from './types';
 
-  // 動画のプレイヤー（再生・一時停止・位置・音量・全画面は、WebView の <video controls>）。拡大表示の VideoViewer と、一覧の横のプレビューの欄が使う。
-  // 出している間だけ読み込む。別のファイルへ移る・閉じる・部品を外すと、再生を止めて読み込みも手放す。WebView が画面が隠れたと伝える
-  // とき（Android で他のアプリに切り替えた・画面を消したなど）も同じで、戻ったら再読み込みして、停めた位置から続けられる。PC は、他の
-  // アプリに切り替えても止まらない（Linux の Wayland は、最小化も伝わらない可能性がある）。
-  // 再生できないもの（対応していない形式・壊れたファイル・映像を出せないもの）は、短い案内と「開く」に替える
+  // The video player (play, pause, position, volume and full screen are the WebView's <video controls>). The lightbox's VideoViewer
+  // and the preview pane beside a list use it.
+  // It loads only while it is shown. Moving to another file, closing or removing it stops the playback and releases what was loaded.
+  // So does the WebView reporting the screen as hidden (Android: another app, the screen turned off); on return it loads again and
+  // can go on from where it stopped. On a PC, switching to another app does not stop it (Linux on Wayland may not even report a
+  // minimized window).
+  // With `autoplay`, it starts by itself once each time a file comes into view: not when the screen comes back, and not after a
+  // pause. Where the WebView refuses, it stays paused. Muted and volume are shared by all players (videoSound.ts).
+  // What cannot be played (an unsupported format, a broken file, no picture) is replaced by a short notice and an open button
   let {
     src,
     label,
     active = true,
+    autoplay = false,
     source,
     onopen,
     openLabel = 'ダウンロード',
@@ -21,54 +27,70 @@
     src: string;
     label: string;
     active?: boolean;
+    autoplay?: boolean;
     source?: VideoSource;
     onopen?: () => void;
     openLabel?: string;
     element?: HTMLVideoElement | null;
   } = $props();
 
-  // 親が同じファイルの値を渡し直しても（一覧の再読み込みなど）、再生を最初からにしない
+  // Deriveds, so that a parent passing the same value again (a reloaded list) does not load the file from the start
   const url = $derived(src);
-  /** 再生できなかったもの。別のファイルに移れば、また試す */
+  const shown = $derived(active);
+  /** What could not be played. Another file is tried again */
   let failedSrc = $state<string | null>(null);
   const failed = $derived(failedSrc === url);
 
-  /** 画面が隠れている */
+  /** The screen is hidden */
   let away = $state(document.hidden);
-  /** 画面が隠れたときの位置 */
+  /** The position when the screen was hidden */
   let resume: { src: string; time: number } | null = null;
 
   function onvisibility(): void {
-    // 読み込みが終わる前（readyState 0）の位置は 0 なので、前に覚えた位置を残す
+    // Before loading finishes (readyState 0) the position is 0, so the one remembered earlier is kept
     if (document.hidden && element && element.readyState > 0) resume = { src: url, time: element.currentTime };
     away = document.hidden;
   }
 
-  /** 読み込みをやめて、デコーダとバッファを手放す */
+  /** Stops loading and releases the decoder and the buffers */
   function unload(video: HTMLVideoElement): void {
     video.pause();
     video.removeAttribute('src');
     video.load();
   }
 
-  const loading = $derived(active && !away);
+  /** The file that has had its turn to start by itself; forgotten when the player leaves the view */
+  let turned: string | null = null;
+  $effect(() => {
+    if (!shown) turned = null;
+  });
 
   $effect(() => {
     const video = element;
     const file = url;
-    if (!video || !loading) return;
+    if (!video || !shown) return;
+    // The turn is used up even while the screen is hidden, so that coming back to it never starts a video
+    const start = turned !== file && untrack(() => autoplay);
+    turned = file;
+    if (away) return;
     failedSrc = null;
     let done = false;
     let release: PlayableSource['release'];
+    const load = (playableUrl: string) => {
+      applyVideoSound(video);
+      video.src = playableUrl;
+      // A refusal leaves it paused, with the controls
+      if (start) void video.play()?.catch(() => {});
+    };
     const resolve = untrack(() => source);
-    if (!resolve) video.src = file;
+    if (!resolve) load(file);
     else
       resolve(file).then(
         (playable) => {
-          // 待つ間に離れたら、すぐ返す
+          // Left while waiting: give it back at once
           if (done) return playable.release?.();
           release = playable.release;
-          video.src = playable.url;
+          load(playable.url);
         },
         () => {
           if (!done) failedSrc = file;
@@ -81,19 +103,19 @@
     };
   });
 
-  /** 音声のみのこともある形式（ファイルの名前で見る） */
+  /** Formats that may hold sound only (judged by the file name) */
   const MAY_BE_SOUND_ONLY = /\.(mp4|m4v|webm)$/i;
 
   function loaded(video: HTMLVideoElement): void {
-    // 映像の大きさが無いものは、映像を出せない（対応していない形式は、音だけが鳴ることがある）。ただし mp4・webm は、音声のみのファイルの
-    // 可能性があるので、そのまま再生する（WebView は、デコードできない映像と、映像の無いものを区別しない）
+    // Without a picture size the picture cannot be shown (an unsupported format may play the sound only). But mp4 and webm may be
+    // sound-only files, so they are played as they are (the WebView does not tell a picture it cannot decode from none)
     if (video.videoWidth === 0 && !MAY_BE_SOUND_ONLY.test(label)) return fail();
     if (resume?.src === url) video.currentTime = resume.time;
     resume = null;
   }
 
   function fail(): void {
-    // 読み込みをやめたあとに届くイベントは、扱わない
+    // Events that arrive after loading was stopped are ignored
     if (!element?.getAttribute('src')) return;
     failedSrc = url;
     unload(element);
@@ -122,6 +144,7 @@
   preload="metadata"
   onerror={fail}
   onloadedmetadata={(ev) => loaded(ev.currentTarget)}
+  onvolumechange={(ev) => keepVideoSound(ev.currentTarget)}
 ></video>
 
 <style>
