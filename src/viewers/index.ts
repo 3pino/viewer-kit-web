@@ -18,6 +18,9 @@ export { MAX_PIXEL_SCALE, SMALL_IMAGE_EDGE, isSmallImage, pixelScale } from './s
 export { default as PdfThumb } from './PdfThumb.svelte';
 export { loadPdfjs } from './pdfjs';
 export { pdfThumb, PDF_THUMB_MAX_BYTES } from './pdfThumb';
+export { default as VideoThumb } from './VideoThumb.svelte';
+export { videoThumb, VIDEO_THUMB_MOOV_MAX } from './videoThumb';
+export { urlReader, type Reader } from './urlReader';
 export { PDF_MIN_ZOOM, PDF_MAX_ZOOM, PDF_DOUBLE_TAP_ZOOM, clampZoom, stepZoom, anchoredScroll } from './pdfZoom';
 
 import ImageViewer from './ImageViewer.svelte';
