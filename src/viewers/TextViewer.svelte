@@ -95,10 +95,12 @@
     margin: 0;
     color: var(--text-muted);
   }
+  /* 開いた直後から出す（loader の 200ms の遅れは使わない） */
   .text-viewer :global(.text-viewer-loading) {
     position: absolute;
     inset: 0;
     color: var(--on-scrim);
+    --loader-delay: 0ms;
   }
   .text-viewer-status,
   .text-viewer-more {

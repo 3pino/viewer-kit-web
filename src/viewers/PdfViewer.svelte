@@ -271,10 +271,12 @@
     border-radius: var(--radius-xs);
     box-shadow: var(--shadow-media);
   }
+  /* 開いた直後から出す（loader の 200ms の遅れは使わない） */
   .pdf-viewer :global(.pdf-viewer-loading) {
     position: absolute;
     inset: 0;
     color: var(--on-scrim);
+    --loader-delay: 0ms;
   }
   .pdf-viewer-status {
     margin: var(--space-8) var(--space-7);
