@@ -54,6 +54,16 @@ describe('TextViewer', () => {
     expect(el.textContent).toContain('空のファイルです');
   });
 
+  it('draws the loader, not words, while the file is read', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
+    instance = mount(TextViewer, { target: document.body, props: { src: 'x://a', alt: 'a.txt', active: true } });
+    flushSync();
+    const loader = document.body.querySelector('.text-viewer .loader')!;
+    expect(loader.getAttribute('role')).toBe('status');
+    expect(document.body.querySelector('.text-viewer')!.textContent?.trim()).toBe('読み込み中');
+    expect(loader.querySelector('.sr-only')?.textContent).toBe('読み込み中');
+  });
+
   it('shows the error text when the file cannot be read', async () => {
     const el = await show(null, 'a.txt');
     expect(el.textContent).toContain('ファイルを読めませんでした');

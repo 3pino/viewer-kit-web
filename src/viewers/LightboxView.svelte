@@ -5,6 +5,7 @@
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import type { Snippet } from 'svelte';
   import IconButton from '@3pino/ui-kit-web/IconButton.svelte';
+  import Loader from '@3pino/ui-kit-web/Loader.svelte';
   import { swipeOutcome, SLIDE_GAP, SWIPE_EDGE_RESISTANCE } from './lightboxSwipe';
   import { adjacentItem, type LightboxItem, type ViewerRegistry, type TapMode } from './types';
 
@@ -24,6 +25,7 @@
     open: openProp,
     layer = 100,
     navigable = true,
+    hideNeighbors = false,
     closeOnEscape = true,
     chrome = true,
     tapMode = 'close',
@@ -50,6 +52,8 @@
     layer?: number;
     /** ←→ キー・スワイプで前後へ移るか */
     navigable?: boolean;
+    /** 前後のファイルは、移るまで中身を見せずに loader を置く（中身は裏で用意する） */
+    hideNeighbors?: boolean;
     closeOnEscape?: boolean;
     /** 上のバーと前後のボタンを出すか（小窓のときは映像だけ）。隠しても、この部品は自分では隠さない（呼び出し側が決める） */
     chrome?: boolean;
@@ -242,9 +246,11 @@
     <div class="lightbox-track" class:lightbox-sliding={sliding} style:transform="translateX({dx}px)" style:--lightbox-slide-ms="{SLIDE_MS}ms">
       {#each slides as s (s.item.key ?? s.item.src)}
         {@const Viewer = viewers[s.item.kind ?? 'image']}
+        {@const hidden = hideNeighbors && s.offset !== 0}
         <div
           class="lightbox-slide"
           class:lightbox-slide-current={s.offset === 0}
+          class:lightbox-slide-hidden={hidden}
           style:transform="translateX(calc({s.offset * 100}% + {s.offset * SLIDE_GAP}px))"
           aria-hidden={s.offset !== 0}
         >
@@ -262,6 +268,7 @@
             onopen={chrome && download && s.offset === 0 ? () => downloadEl?.click() : undefined}
             {openLabel}
           />
+          {#if hidden}<Loader center label="" class="lightbox-slide-loader" />{/if}
         </div>
       {/each}
     </div>
@@ -312,6 +319,15 @@
   /* 隣（前後）は見えるだけで、押せない */
   .lightbox-slide:not(.lightbox-slide-current) {
     pointer-events: none;
+  }
+  /* hideNeighbors: 中身は用意したまま見せず、真ん中に loader */
+  .lightbox-slide-hidden > :global(:not(.lightbox-slide-loader)) {
+    opacity: 0;
+  }
+  .lightbox-slide > :global(.lightbox-slide-loader) {
+    position: absolute;
+    inset: 0;
+    color: var(--on-scrim);
   }
   .lightbox-toolbar {
     position: absolute;

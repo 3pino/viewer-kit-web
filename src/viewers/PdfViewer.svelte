@@ -3,6 +3,7 @@
   import ZoomOut from '@lucide/svelte/icons/zoom-out';
   import { tick, untrack } from 'svelte';
   import IconButton from '@3pino/ui-kit-web/IconButton.svelte';
+  import Loader from '@3pino/ui-kit-web/Loader.svelte';
   import { PDF_DOUBLE_TAP_ZOOM, PDF_MAX_ZOOM, PDF_MIN_ZOOM, anchoredScroll, clampZoom, stepZoom } from './pdfZoom';
   import { loadPdfjs } from './pdfjs';
   import { zoomGesture, type GestureFrame } from '@3pino/app-kit-web/core/zoomGesture';
@@ -219,7 +220,7 @@
   {#if error}
     <p class="pdf-viewer-status" role="alert">PDF を開けませんでした: {error}</p>
   {:else if !doc}
-    <p class="pdf-viewer-status">読み込み中…</p>
+    <Loader center class="pdf-viewer-loading" />
   {:else}
     <div class="pdf-viewer-pages" bind:this={pagesEl}>
       {#each { length: count } as _, i (i)}
@@ -269,6 +270,11 @@
     background: #fff;
     border-radius: var(--radius-xs);
     box-shadow: var(--shadow-media);
+  }
+  .pdf-viewer :global(.pdf-viewer-loading) {
+    position: absolute;
+    inset: 0;
+    color: var(--on-scrim);
   }
   .pdf-viewer-status {
     margin: var(--space-8) var(--space-7);

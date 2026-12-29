@@ -1,6 +1,6 @@
 # viewers（拡大表示の部品と境界）
 
-最終更新: v0.2.11
+最終更新: v0.2.12
 
 ## 何を持つか
 
@@ -23,6 +23,7 @@
 | `download` | アプリ。ダウンロードのボタンを出すか | `true` |
 | `tapMode`・`onmediatap` | アプリ（`'media'` なら、画像の上のタップは閉じずに `onmediatap` を呼ぶ。ライブ映像向け） | `'close'`・無し |
 | `navigable`・`closeOnEscape`・`chrome` | アプリ（前後の切り替え、Escape、ツールバーと前後のボタン） | `true` |
+| `hideNeighbors` | アプリ。前後のファイルの中身を、移るまで見せない（スワイプ中は loader が出る。中身は裏で用意する） | `false` |
 | `open` | アプリ（`item` が無くても出す場合など） | `item` があるとき |
 | `layer`・`class`・`tabIndex` | アプリ（`z-index`、追加のクラス、`tabindex`） | `100`・無し・無し |
 | `title`・`actions`・`empty` | アプリ（snippet。ファイル名の代わりの表示、追加のボタン、`item` が無いときの中身） | 無し |
