@@ -251,4 +251,20 @@ describe('前後の並び（隣のスライドは SLIDE_GAP だけ空けて置�
     expect(neighbour!.style.transform).toContain('calc(100% + 24px)');
     expect(SLIDE_GAP).toBe(24);
   });
+
+  it('hideNeighbors なら、隣のスライドにだけ loader を置く（中身は用意したまま）', () => {
+    const items: LightboxItem[] = [PHOTO, { src: 'b.png', alt: 'b.png', downloadUrl: 'b.png', kind: 'image' }];
+    instance = mount(LightboxView, {
+      target: target!,
+      props: { item: items[0], gallery: () => items, viewers: defaultViewers, hideNeighbors: true, onclose: () => {}, onchange: () => {} },
+    });
+    flushSync();
+    const neighbour = target!.querySelector<HTMLElement>('.lightbox-slide:not(.lightbox-slide-current)')!;
+    expect(neighbour.classList.contains('lightbox-slide-hidden')).toBe(true);
+    expect(neighbour.querySelector('.lightbox-slide-loader')).not.toBeNull();
+    expect(neighbour.querySelector('.image-viewer')).not.toBeNull();
+    const current = target!.querySelector<HTMLElement>('.lightbox-slide-current')!;
+    expect(current.classList.contains('lightbox-slide-hidden')).toBe(false);
+    expect(current.querySelector('.lightbox-slide-loader')).toBeNull();
+  });
 });

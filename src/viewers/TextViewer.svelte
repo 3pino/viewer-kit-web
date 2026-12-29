@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Loader from '@3pino/ui-kit-web/Loader.svelte';
   import CodeBlock from './CodeBlock.svelte';
   import { highlightCode } from './highlight';
   import { decodeTextBytes, readHead } from './textDecode';
@@ -53,7 +54,7 @@
   {:else if phase === 'binary'}
     <p class="text-viewer-status" role="alert">テキストとして表示できません</p>
   {:else if phase === 'loading'}
-    <p class="text-viewer-status">読み込み中…</p>
+    <Loader center class="text-viewer-loading" />
   {:else}
     <!-- 文字のファイルの中身は、読んで写せるようにする（UI の文字を選ばせないアプリでも） -->
     <div class="text-viewer-page selectable">
@@ -93,6 +94,11 @@
   .text-viewer-empty {
     margin: 0;
     color: var(--text-muted);
+  }
+  .text-viewer :global(.text-viewer-loading) {
+    position: absolute;
+    inset: 0;
+    color: var(--on-scrim);
   }
   .text-viewer-status,
   .text-viewer-more {
