@@ -1,6 +1,6 @@
 # viewers（拡大表示の部品と境界）
 
-最終更新: v0.2.12
+最終更新: v0.2.14
 
 ## 何を持つか
 
@@ -21,6 +21,7 @@
 | `errorText(e)` | アプリ。`PdfViewer`・`TextViewer` が読めなかったときの文 | 「ファイルを読めませんでした」 |
 | `openLabel` | アプリ。`VideoViewer` が再生できないときに出すボタンの名前（押すと `ondownload` と同じ） | 「ダウンロード」 |
 | `download` | アプリ。ダウンロードのボタンを出すか | `true` |
+| `downloadIcon`・`downloadLabel` | アプリ。ダウンロードのボタンのアイコンと名前（`ondownload` が保存ではないことをするアプリ向け） | 下向きの矢印、「ダウンロード」 |
 | `tapMode`・`onmediatap` | アプリ（`'media'` なら、画像の上のタップは閉じずに `onmediatap` を呼ぶ。ライブ映像向け） | `'close'`・無し |
 | `navigable`・`closeOnEscape`・`chrome` | アプリ（前後の切り替え、Escape、ツールバーと前後のボタン） | `true` |
 | `hideNeighbors` | アプリ。前後のファイルの中身を、移るまで見せない（スワイプ中は loader が出る。中身は裏で用意する） | `false` |

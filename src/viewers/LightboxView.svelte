@@ -3,7 +3,7 @@
   import Download from '@lucide/svelte/icons/download';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
-  import type { Snippet } from 'svelte';
+  import type { Component, Snippet } from 'svelte';
   import IconButton from '@3pino/ui-kit-web/IconButton.svelte';
   import Loader from '@3pino/ui-kit-web/Loader.svelte';
   import { swipeOutcome, SLIDE_GAP, SWIPE_EDGE_RESISTANCE } from './lightboxSwipe';
@@ -32,6 +32,8 @@
     onmediatap,
     download = true,
     ondownload,
+    downloadIcon: DownloadIcon = Download,
+    downloadLabel,
     openLabel,
     viewers,
     errorText,
@@ -64,6 +66,10 @@
     download?: boolean;
     /** ダウンロードを押したとき。true を返したら（アプリが保存した）すぐ閉じる。false なら、ブラウザの既定の保存の後に閉じる */
     ondownload?: (ev: MouseEvent, item: LightboxItem) => boolean;
+    /** ダウンロードのボタンのアイコン。押したときに保存ではないことをするアプリは、downloadLabel と一緒に変える */
+    downloadIcon?: Component<{ size?: number }>;
+    /** ダウンロードのボタンの名前（渡すと、マウスを合わせたときにも出る）。省くと「ダウンロード」 */
+    downloadLabel?: string;
     /** ビューアーが表示できないファイルに出す、開くボタンの名前（押すと、ダウンロードと同じ）。省くと「ダウンロード」 */
     openLabel?: string;
     /** 種類 → ビューアーの部品（アプリが決める。既定の部品は @3pino/viewer-kit-web/viewers の defaultViewers） */
@@ -285,8 +291,8 @@
         {#if title}{@render title()}{:else}<span class="lightbox-file-name">{lb?.alt ?? ''}</span>{/if}
         {#if actions}{@render actions()}{/if}
         {#if download && lb}
-          <a bind:this={downloadEl} class="icon-btn lightbox-download" href={lb.downloadUrl} download={lb.alt} target="_blank" rel="noopener" aria-label="ダウンロード" onclick={(ev) => onDownload(ev, lb)}
-            ><Download size={20} /></a
+          <a bind:this={downloadEl} class="icon-btn lightbox-download" href={lb.downloadUrl} download={lb.alt} target="_blank" rel="noopener" aria-label={downloadLabel ?? 'ダウンロード'} title={downloadLabel} onclick={(ev) => onDownload(ev, lb)}
+            ><DownloadIcon size={20} /></a
           >
         {/if}
         <IconButton class="lightbox-close" label="閉じる" onclick={close}><X size={22} /></IconButton>

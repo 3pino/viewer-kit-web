@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
+import ExternalLink from '@lucide/svelte/icons/external-link';
 import LightboxView from './LightboxView.svelte';
 import { defaultViewers } from './index';
 import { SLIDE_GAP } from './lightboxSwipe';
@@ -214,6 +215,20 @@ describe('PDF は tapMode に関係なく、画像のタップとして扱わな
 });
 
 describe('ダウンロードのボタン', () => {
+  it('既定は「ダウンロード」。アプリは名前とアイコンを変えられる', async () => {
+    const button = () => target!.querySelector<HTMLAnchorElement>('.lightbox-download')!;
+    render(PHOTO);
+    expect(button().getAttribute('aria-label')).toBe('ダウンロード');
+    expect(button().getAttribute('title')).toBeNull();
+    expect(button().querySelector('svg')!.classList.contains('lucide-download')).toBe(true);
+    await unmount(instance!);
+    instance = mount(LightboxView, { target: target!, props: { item: PHOTO, viewers: defaultViewers, downloadIcon: ExternalLink, downloadLabel: '既定のアプリで開く' } });
+    flushSync();
+    expect(button().getAttribute('aria-label')).toBe('既定のアプリで開く');
+    expect(button().getAttribute('title')).toBe('既定のアプリで開く');
+    expect(button().querySelector('svg')!.classList.contains('lucide-external-link')).toBe(true);
+  });
+
   it('押したら、拡大表示を閉じる（ブラウザーの既定の保存は、押しの処理のあとで閉じる）', () => {
     h.intercept.mockReturnValue(false);
     const a = render(PHOTO);
