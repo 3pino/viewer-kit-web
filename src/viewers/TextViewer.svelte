@@ -41,7 +41,7 @@
       if (!ctl.signal.aborted) html = coloured;
     })().catch((e) => {
       if (ctl.signal.aborted) return;
-      error = errorText ? errorText(e) : 'ファイルを読めませんでした';
+      error = errorText ? errorText(e) : 'ファイルを読み込めませんでした';
       phase = 'error';
     });
     return () => ctl.abort();
@@ -65,7 +65,7 @@
       {/if}
     </div>
     {#if truncated}
-      <p class="text-viewer-more">先頭 1 MB のみ表示しています</p>
+      <p class="text-viewer-more">…</p>
     {/if}
   {/if}
 </div>
