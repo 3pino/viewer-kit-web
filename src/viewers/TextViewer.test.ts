@@ -66,6 +66,6 @@ describe('TextViewer', () => {
 
   it('shows the error text when the file cannot be read', async () => {
     const el = await show(null, 'a.txt');
-    expect(el.textContent).toContain('ファイルを読めませんでした');
+    expect(el.textContent).toContain('ファイルを読み込めませんでした');
   });
 });

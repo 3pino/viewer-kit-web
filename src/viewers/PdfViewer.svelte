@@ -14,7 +14,7 @@
   // ページは画面に近づいてから描き、拡大・縮小（ピンチ・ダブルタップ・ボタン・Ctrl+ホイール）では見えているページだけ描き直す。
   // 等倍のときは横にスクロールしない（1 本指の左右の動きは、Lightbox が前後の切り替えに使う）
   let { src, active, onzoom, errorText }: ViewerProps = $props();
-  const defaultErrorText = (): string => 'ファイルを読めませんでした';
+  const defaultErrorText = (): string => 'ファイルを読み込めませんでした';
 
   /** 等倍のときのページの幅の上限（px） */
   const MAX_PAGE_WIDTH = 900;
