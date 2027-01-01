@@ -218,13 +218,13 @@ describe('ダウンロードのボタン', () => {
     const button = () => target!.querySelector<HTMLAnchorElement>('.lightbox-download')!;
     render(PHOTO);
     expect(button().getAttribute('aria-label')).toBe('ダウンロード');
-    expect(button().getAttribute('title')).toBeNull();
+    expect(button().getAttribute('data-tooltip')).toBeNull();
     expect(button().querySelector('svg')!.classList.contains('lucide-download')).toBe(true);
     await unmount(instance!);
     instance = mount(LightboxView, { target: target!, props: { item: PHOTO, viewers: defaultViewers, downloadIcon: ExternalLink, downloadLabel: '既定のアプリで開く' } });
     flushSync();
     expect(button().getAttribute('aria-label')).toBe('既定のアプリで開く');
-    expect(button().getAttribute('title')).toBe('既定のアプリで開く');
+    expect(button().getAttribute('data-tooltip')).toBe('既定のアプリで開く');
     expect(button().querySelector('svg')!.classList.contains('lucide-external-link')).toBe(true);
   });
 

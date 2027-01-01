@@ -6,6 +6,7 @@
   import type { Component, Snippet } from 'svelte';
   import IconButton from '@3pino/ui-kit-web/IconButton.svelte';
   import Loader from '@3pino/ui-kit-web/Loader.svelte';
+  import { tooltip } from '@3pino/ui-kit-web/tooltip';
   import { swipeOutcome, SLIDE_GAP, SWIPE_EDGE_RESISTANCE } from './lightboxSwipe';
   import { adjacentItem, type LightboxItem, type ViewerRegistry, type TapMode } from './types';
 
@@ -281,7 +282,7 @@
         {#if title}{@render title()}{:else}<span class="lightbox-file-name">{lb?.alt ?? ''}</span>{/if}
         {#if actions}{@render actions()}{/if}
         {#if download && lb}
-          <a bind:this={downloadEl} class="icon-btn lightbox-download" href={lb.downloadUrl} download={lb.alt} target="_blank" rel="noopener" aria-label={downloadLabel ?? 'ダウンロード'} title={downloadLabel} onclick={(ev) => onDownload(ev, lb)}
+          <a bind:this={downloadEl} class="icon-btn lightbox-download" href={lb.downloadUrl} download={lb.alt} target="_blank" rel="noopener" aria-label={downloadLabel ?? 'ダウンロード'} {@attach tooltip(downloadLabel)} onclick={(ev) => onDownload(ev, lb)}
             ><DownloadIcon size={20} /></a
           >
         {/if}
