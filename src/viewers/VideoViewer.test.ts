@@ -9,7 +9,7 @@ import { setVideoSound, watchVideoSound } from './videoSound';
 import type { LightboxItem, VideoSource } from './types';
 
 // 動画のビューアー。jsdom は再生できないので、load・play・pause を差し替えて、読み込みの開始と手放し・案内・操作の通り道を確認する
-// （実際の再生と全画面は、ここでは未検証）。
+// （実際の再生と全画面は、ここでは確認しない）。
 
 const video = (name: string): LightboxItem => ({ src: name, alt: name, downloadUrl: `dl:${name}`, kind: 'video' });
 

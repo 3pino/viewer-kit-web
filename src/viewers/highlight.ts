@@ -141,8 +141,8 @@ let core: Promise<Core> | null = null;
 const registered = new Set<string>();
 
 /**
- * Coloured HTML for the text of a file named `name`. Null when the language is unknown or it fails (the caller shows the text
- * as it is). The text is escaped by highlight.js, so the result can be used as HTML.
+ * Coloured HTML for the text of a file named `name`. Null when the language is unknown or it fails. The text is escaped
+ * by highlight.js, so the result can be used as HTML.
  */
 export async function highlightCode(text: string, name: string): Promise<string | null> {
   const lang = languageOf(name);

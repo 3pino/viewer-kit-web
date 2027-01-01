@@ -1,9 +1,9 @@
-// 拡大表示（ビューアー）の型と、前後をたどる処理。どのアプリでも同じもの。
-// 種類（kind）の見分け方・どの URL を出すか・保存の方法は、アプリが決めて渡す（この部品は持たない）。
+// 拡大表示（ビューアー）の型と、前後をたどる処理。
+// 種類（kind）の見分け方・どの URL を出すか・保存の方法は、呼び出し側が決めて渡す（この部品は持たない）。
 
 import type { Component } from 'svelte';
 
-/** ビューアーの種類（アプリごと。既定は 'image'・'pdf'・'text'・'video'。アプリは string の値を足してよい） */
+/** ビューアーの種類。既定は 'image'・'pdf'・'text'・'video'。他の string の値を足してよい */
 export type ViewerKind = 'image' | 'pdf' | 'text' | 'video' | (string & {});
 
 /** 背景・画像のタップの扱い。'close'（既定）: 等倍の 1 回のタップで閉じる。'media': 画像の上のタップは閉じず onimagetap を呼ぶ */
@@ -27,7 +27,7 @@ export type LightboxGallery = () => LightboxItem[];
  * - 拡大・縮小・移動はビューアーが受け持ち、等倍か（zoomed）を onzoom で通知する。
  *   等倍のときは、1 本指の左右の動き・←→ キーを LightboxView が前後の切り替えに使う（ビューアーは受けない）
  * - active でないもの（スワイプで隣に見えている前後のファイル）は、操作を受けず、等倍に戻しておく
- * - errorText: 読めなかったときの文（アプリが決める。無ければ既定の文）
+ * - errorText: 読めなかったときの文（無ければ既定の文）
  * - onopen・openLabel: 表示できないファイルを開く操作（上のバーのダウンロードと同じ）と、その名前。ダウンロードを出さないときは無い
  */
 export type ViewerProps = {
@@ -46,7 +46,7 @@ export type ViewerProps = {
 /** 再生に使う URL。release は、使い終わったときに呼ぶ */
 export type PlayableSource = { url: string; release?: () => void };
 
-/** src がそのまま再生できないときの、再生に使う URL の用意（アプリが決める） */
+/** src がそのまま再生できないときの、再生に使う URL の用意 */
 export type VideoSource = (src: string) => Promise<PlayableSource>;
 
 /** 種類 → ビューアーの部品 */

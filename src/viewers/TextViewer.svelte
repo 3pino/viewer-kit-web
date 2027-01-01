@@ -56,7 +56,7 @@
   {:else if phase === 'loading'}
     <Loader center class="text-viewer-loading" />
   {:else}
-    <!-- 文字のファイルの中身は、読んで写せるようにする（UI の文字を選ばせないアプリでも） -->
+    <!-- 文字のファイルの中身は、読んで写せるようにする（画面の文字の選択を止めていても） -->
     <div class="text-viewer-page selectable">
       {#if text === ''}
         <p class="text-viewer-empty">空のファイルです</p>

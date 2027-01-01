@@ -29,5 +29,5 @@ import TextViewer from './TextViewer.svelte';
 import VideoViewer from './VideoViewer.svelte';
 import type { ViewerRegistry } from './types';
 
-/** 既定の種類（image・pdf・text・video）の部品。アプリは、これに自分の種類を足して渡してよい */
+/** 既定の種類（image・pdf・text・video）の部品。種類を足して渡せる */
 export const defaultViewers: ViewerRegistry = { image: ImageViewer, pdf: PdfViewer, text: TextViewer, video: VideoViewer };

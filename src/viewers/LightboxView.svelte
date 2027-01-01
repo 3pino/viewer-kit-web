@@ -47,7 +47,7 @@
     gallery?: (() => LightboxItem[]) | null;
     onchange?: (item: LightboxItem) => void;
     onclose?: () => void;
-    /** 出すか（既定は item があるとき。item が無くても出すのは、映像を待つ間など） */
+    /** 出すか（既定は item があるとき）。item が無いまま出すと、empty を出す */
     open?: boolean;
     layer?: number;
     /** ←→ キー・スワイプで前後へ移るか */
@@ -55,24 +55,24 @@
     /** 前後のファイルは、移るまで中身を見せずに loader を置く（中身は裏で用意する） */
     hideNeighbors?: boolean;
     closeOnEscape?: boolean;
-    /** 上のバーと前後のボタンを出すか。この部品が自分で隠すことはない（呼び出し側が決める） */
+    /** 上のバーと前後のボタンを出すか。この部品が自分で隠すことはない */
     chrome?: boolean;
     /** 背景・画像のタップの扱い。'media' は画像の上のタップを onmediatap に渡し、閉じない（既定 'close'） */
     tapMode?: TapMode;
     /** tapMode が 'media' のとき、画像の上を 1 回タップした（ダブルタップの拡大には使わない） */
     onmediatap?: () => void;
     download?: boolean;
-    /** ダウンロードを押したとき。true を返したら（アプリが保存した）すぐ閉じる。false なら、ブラウザの既定の保存の後に閉じる */
+    /** ダウンロードを押したとき。保存を済ませたら true を返す（すぐ閉じる）。false なら、ブラウザの既定の保存の後に閉じる */
     ondownload?: (ev: MouseEvent, item: LightboxItem) => boolean;
-    /** ダウンロードのボタンのアイコン。押したときに保存ではないことをするアプリは、downloadLabel と一緒に変える */
+    /** ダウンロードのボタンのアイコン。ondownload が保存ではないことをするときは、downloadLabel と一緒に変える */
     downloadIcon?: Component<{ size?: number }>;
     /** ダウンロードのボタンの名前（渡すと、マウスを合わせたときにも出る）。省くと「ダウンロード」 */
     downloadLabel?: string;
     /** ビューアーが表示できないファイルに出す、開くボタンの名前（押すと、ダウンロードと同じ）。省くと「ダウンロード」 */
     openLabel?: string;
-    /** 種類 → ビューアーの部品（アプリが決める。既定の部品は @3pino/viewer-kit-web/viewers の defaultViewers） */
+    /** 種類 → ビューアーの部品。既定の部品は @3pino/viewer-kit-web/viewers の defaultViewers */
     viewers: ViewerRegistry;
-    /** 読めなかったときの文（アプリが決める。無ければ既定の文）。ビューアーへそのまま渡す */
+    /** 読めなかったときの文（無ければ既定の文）。ビューアーへそのまま渡す */
     errorText?: (e: unknown) => string;
     class?: string;
     /** ファイル名の代わりに出すもの */
