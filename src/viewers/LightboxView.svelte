@@ -9,13 +9,11 @@
   import { swipeOutcome, SLIDE_GAP, SWIPE_EDGE_RESISTANCE } from './lightboxSwipe';
   import { adjacentItem, type LightboxItem, type ViewerRegistry, type TapMode } from './types';
 
-  // 拡大表示の本体（全画面）。写真の拡大表示（Lightbox.svelte）と、ライブの共有映像（ScreenShareViewer.svelte）が同じ部品を使う。
-  // 表示するもの・前後の一覧・閉じる・切り替えは、呼び出し側から受ける（ui.lightbox は Lightbox.svelte だけが読む）。
-  // 拡大表示（全画面）。ファイルの種類ごとの見え方・拡大はビューアー（components/viewers/）が受け持ち、
+  // 拡大表示の本体（全画面）。表示するもの・前後の一覧・閉じる・切り替えは、呼び出し側から受ける。
+  // ファイルの種類ごとの見え方・拡大はビューアーが受け持ち、
   // ここは前後の切り替え（←→ キー・ボタン・1 本指の左右のスワイプ）・ファイル名・ダウンロード・閉じるを受け持つ。
   // 前後の切り替えは、ビューアーが等倍のときだけ（拡大中の 1 本指・←→ は、ビューアーの移動・スクロールに使う）。
-  // 中の要素（動画）が全画面の間は、←→・Escape・スワイプを受けない（プレイヤーと WebView の操作）。
-  // スワイプの間は、指に合わせて前後のファイルが横から出てくる（前後のビューアーも隣に置いておく）
+  // 中の要素（動画）が全画面の間は、←→・Escape・スワイプを受けない（プレイヤーと WebView の操作）
 
   let {
     item,
@@ -57,7 +55,7 @@
     /** 前後のファイルは、移るまで中身を見せずに loader を置く（中身は裏で用意する） */
     hideNeighbors?: boolean;
     closeOnEscape?: boolean;
-    /** 上のバーと前後のボタンを出すか（小窓のときは映像だけ）。隠しても、この部品は自分では隠さない（呼び出し側が決める） */
+    /** 上のバーと前後のボタンを出すか。この部品が自分で隠すことはない（呼び出し側が決める） */
     chrome?: boolean;
     /** 背景・画像のタップの扱い。'media' は画像の上のタップを onmediatap に渡し、閉じない（既定 'close'） */
     tapMode?: TapMode;
@@ -77,7 +75,7 @@
     /** 読めなかったときの文（アプリが決める。無ければ既定の文）。ビューアーへそのまま渡す */
     errorText?: (e: unknown) => string;
     class?: string;
-    /** ファイル名の代わりに出すもの（共有の見る人の切り替えなど） */
+    /** ファイル名の代わりに出すもの */
     title?: Snippet;
     /** ダウンロード・閉じるの前に並べるボタン */
     actions?: Snippet;
@@ -89,14 +87,11 @@
 
   const open = $derived(openProp ?? item !== null);
 
-  /** 切り替えのアニメーションの長さ（ms） */
   const SLIDE_MS = 220;
 
-  /** いまのビューアーが等倍から拡大しているか */
   let zoomed = $state(false);
   /** 並びのずれ（px。スワイプ中は指に合わせる） */
   let dx = $state(0);
-  /** アニメーション中か（transition を付ける） */
   let sliding = $state(false);
   let slideTimer: ReturnType<typeof setTimeout> | undefined;
   let rootEl = $state<HTMLElement | null>(null);
@@ -152,8 +147,6 @@
     slideTimer = setTimeout(() => (sliding = false), SLIDE_MS);
   }
 
-  // ---- 1 本指の左右のスワイプ（タッチ。等倍のときだけ） ----
-
   /** スワイプの始まり。axis は向きが決まったら x（スワイプ）か y（縦のスクロールに任せる） */
   let swipe: { x: number; y: number; t: number; axis: 'x' | 'y' | null } | null = null;
 
@@ -179,7 +172,6 @@
     }
     if (swipe.axis !== 'x') return;
     if (e.cancelable) e.preventDefault();
-    // 端（その向きに続きが無い）では、少しだけ動いて戻る
     const blocked = (mx > 0 && !prev) || (mx < 0 && !next);
     dx = blocked ? mx * SWIPE_EDGE_RESISTANCE : mx;
   }
@@ -225,15 +217,13 @@
     onclose?.();
   }
 
-  /** ダウンロードを押したら、拡大表示を閉じる。アプリが直接保存するとき（Tauri）はすぐ閉じ、ブラウザの既定の保存は、押しの処理が終わってから閉じる */
+  /** ブラウザの既定の保存のときは、押しの処理が終わってから閉じる */
   function onDownload(ev: MouseEvent, item: LightboxItem): void {
-    // 保存は、アプリが決める（Tauri では直接保存して true。ブラウザの既定の保存は false）
     const handled = ondownload?.(ev, item) ?? false;
     if (handled) close();
     else setTimeout(close, 0);
   }
 
-  // 閉じたら、途中の切り替えを捨てる
   $effect(() => {
     if (open) return;
     clearTimeout(slideTimer);
@@ -278,8 +268,8 @@
         </div>
       {/each}
     </div>
-    <!-- 前後（端では出さない）。PC 向けの押すボタン。タッチはスワイプで移る -->
     {#if !item && empty}{@render empty()}{/if}
+    <!-- 前後（端では出さない）。PC 向けの押すボタン。タッチはスワイプで移る -->
     {#if chrome && prev}
       <button type="button" class="icon-btn lightbox-nav lightbox-prev" aria-label="前のファイル" onclick={() => step(-1)}><ChevronLeft size={28} /></button>
     {/if}
@@ -310,7 +300,6 @@
     background: var(--scrim-strong);
     animation: fade 0.15s;
   }
-  /* 前・いま・次を横に並べる帯。スワイプの間は指に合わせてずらす */
   .lightbox-track {
     position: absolute;
     inset: 0;
@@ -322,11 +311,9 @@
     position: absolute;
     inset: 0;
   }
-  /* 隣（前後）は見えるだけで、押せない */
   .lightbox-slide:not(.lightbox-slide-current) {
     pointer-events: none;
   }
-  /* hideNeighbors: 中身は用意したまま見せず、真ん中に loader */
   .lightbox-slide-hidden > :global(:not(.lightbox-slide-loader)) {
     opacity: 0;
   }

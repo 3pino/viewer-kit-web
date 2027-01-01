@@ -1,8 +1,6 @@
 import { loadPdfjs } from './pdfjs';
 
-// PDF の 1 ページ目の縮小画像（共有フォルダのアイコン表示のサムネイル）。
-// pdf.js（lib/pdfjs.ts）は、PDF のサムネイルを初めて作るときだけ読み込む。
-// サーバーは Range に答えるので、大きな PDF でも 1 ページ目に要る分だけ読む。作った画像は object URL で覚えておく
+// PDF の 1 ページ目の縮小画像。作った画像は object URL で覚えておく
 
 /** これより大きい PDF はサムネイルを作らない（Range が効かない環境で全部を読まないように） */
 export const PDF_THUMB_MAX_BYTES = 50 * 1024 * 1024;
@@ -46,7 +44,8 @@ async function limited<T>(fn: () => Promise<T>): Promise<T> {
 
 async function render(url: string, px: number): Promise<string | null> {
   const pdfjs = await loadPdfjs();
-  // 1 ページ目に要る分だけ読む（先読み・流し読みはしない）。PDF の中のスクリプトは評価しない
+  // 1 ページ目に要る分だけ読む（先読み・流し読みはしない）。
+  // 細工した PDF にスクリプトを実行されないように、pdf.js に eval を使わせない（isEvalSupported）
   const task = pdfjs.getDocument({ url, isEvalSupported: false, disableAutoFetch: true, disableStream: true });
   try {
     const doc = await task.promise;

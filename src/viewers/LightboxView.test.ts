@@ -8,8 +8,8 @@ import { SLIDE_GAP } from './lightboxSwipe';
 import type { LightboxItem } from './types';
 
 // 拡大表示の部品（LightboxView）を、実際のビューアー（ImageViewer・PdfViewer）と一緒に動かす。
-// tapMode 省略（'close'）は従来どおり（画像・背景のタップで閉じる。拡大中は閉じない）。
-// tapMode 'media' は、画像の上のタップを onmediatap に渡して閉じない（ダブルタップの拡大は従来どおり、画像の外のタップは閉じる）。
+// tapMode 省略（'close'）は、画像・背景のタップで閉じる（拡大中は閉じない）。
+// tapMode 'media' は、画像の上のタップを onmediatap に渡して閉じない（ダブルタップでは拡大し、画像の外のタップは閉じる）。
 // jsdom には配置が無いので、画像の矩形だけを決めて測る（実際の見え方は未検証）。
 
 const h = vi.hoisted(() => ({
@@ -58,7 +58,6 @@ afterEach(async () => {
 });
 
 type Handlers = { onclose?: () => void; onmediatap?: () => void };
-/** 拡大表示を描く。tapMode 省略なら従来どおり */
 function render(item: LightboxItem, props: Handlers & { tapMode?: 'close' | 'media' } = {}): { close: ReturnType<typeof vi.fn>; mediatap: ReturnType<typeof vi.fn> } {
   const close = vi.fn(props.onclose);
   const mediatap = vi.fn(props.onmediatap);

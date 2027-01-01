@@ -44,7 +44,7 @@
     void (async () => {
       const pdfjs = await loadPdfjs();
       if (!alive) return;
-      // PDF の中のスクリプトは評価しない
+      // 細工した PDF にスクリプトを実行されないように、pdf.js に eval を使わせない（isEvalSupported）。
       // 前後の隣のものも開くので、全体は先読みしない（見るページの分だけ Range で取る）。
       // pdf.js はストリーミングも止めないと disableAutoFetch が効かない。
       const task = pdfjs.getDocument({ url, isEvalSupported: false, disableAutoFetch: true, disableStream: true });
@@ -143,8 +143,7 @@
     });
   }
 
-  // ---- ピンチ・ダブルタップ・Ctrl+ホイール（lib/zoomGesture）。1 本指のスクロールはブラウザに任せる ----
-  // ピンチ・ホイールの間は見た目だけ拡大し（描き直さない）、終わったらその倍率で描く
+  // ピンチ・ホイールの間は見た目だけ拡大し（描き直さない）、終わったらその倍率で描く。1 本指のスクロールはブラウザに任せる
 
   /** 見た目だけの拡大の始まり（倍率と中心）。null はしていない */
   let preview: { zoom: number; mid: { x: number; y: number } } | null = null;
@@ -154,7 +153,6 @@
   /** ホイールが止まってから描き直すまで（ms） */
   const WHEEL_SETTLE_MS = 160;
 
-  /** 見た目の拡大（ページの並びを、中心の点で拡大する） */
   function showPreview(scale: number): void {
     if (!pagesEl || !scroller || !preview) return;
     previewScale = clampZoom(preview.zoom * scale) / preview.zoom;
@@ -164,7 +162,6 @@
     pagesEl.style.transform = previewScale === 1 ? '' : `scale(${previewScale})`;
   }
 
-  /** 見た目の拡大を終え、その倍率で描き直す */
   function commitPreview(): void {
     clearTimeout(wheelTimer);
     if (!preview) return;
@@ -186,7 +183,6 @@
     },
     end: () => commitPreview(),
     tap: (p: { x: number; y: number }, double: boolean) => {
-      // ダブルタップ: 等倍なら拡大、拡大中なら等倍に戻す（タップした所を中心に）
       if (active && double) setZoom(zoom > PDF_MIN_ZOOM + 0.01 ? PDF_MIN_ZOOM : PDF_DOUBLE_TAP_ZOOM, p);
     },
     wheel: (factor: number, p: { x: number; y: number }) => {
@@ -205,7 +201,6 @@
     untrack(() => onzoom?.(z));
   });
 
-  // 隣（前後）に回ったら、等倍・先頭に戻す
   $effect(() => {
     if (active) return;
     untrack(() => {

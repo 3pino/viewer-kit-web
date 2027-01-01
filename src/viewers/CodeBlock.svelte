@@ -1,6 +1,6 @@
 <script lang="ts">
   // Text in a monospace block, coloured when `html` is given (the result of highlightCode). No scrolling of its own:
-  // the place that holds it decides (a .scroll box in the viewer, the preview pane of an explorer).
+  // the place that holds it decides.
   let { text, html = null, wrap = false }: { text: string; html?: string | null; wrap?: boolean } = $props();
 </script>
 

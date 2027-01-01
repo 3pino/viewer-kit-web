@@ -2,7 +2,7 @@
   import FileText from '@lucide/svelte/icons/file-text';
   import { pdfThumb } from './pdfThumb';
 
-  // 共有フォルダのアイコン表示の、PDF の 1 ページ目のサムネイル。画面に入ってから作る（作るまで・作れなければファイルの絵）
+  // PDF の 1 ページ目のサムネイル。画面に入ってから作る（作るまで・作れなければファイルの絵）
   let { url, key }: { url: string; key: string } = $props();
 
   let el: HTMLSpanElement | undefined = $state();

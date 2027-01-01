@@ -5,8 +5,7 @@
   import { applyVideoSound, keepVideoSound } from './videoSound';
   import type { PlayableSource, VideoSource } from './types';
 
-  // The video player (play, pause, position, volume and full screen are the WebView's <video controls>). The lightbox's VideoViewer
-  // and the preview pane beside a list use it.
+  // The video player (play, pause, position, volume and full screen are the WebView's <video controls>).
   // It loads only while it is shown. Moving to another file, closing or removing it stops the playback and releases what was loaded.
   // So does the WebView reporting the screen as hidden (Android: another app, the screen turned off); on return it loads again and
   // can go on from where it stopped. On a PC, switching to another app does not stop it (Linux on Wayland may not even report a
@@ -113,8 +112,8 @@
     if (video.videoWidth === 0 && !MAY_BE_SOUND_ONLY.test(label)) return fail();
     if (resume?.src === url) video.currentTime = resume.time;
     resume = null;
-    // Not before this: play() right after src makes WebKitGTK download an HTTP video whole into /var/tmp before it is watched
-    // (the relay of Fixplor's network places). A refusal leaves it paused, with the controls
+    // Not before this: play() right after src makes WebKitGTK download an HTTP video whole into /var/tmp before it is watched.
+    // A refusal leaves it paused, with the controls
     if (starting) void video.play()?.catch(() => {});
     starting = false;
   }

@@ -4,10 +4,8 @@
 /** The longest side (px) that still counts as a small image */
 export const SMALL_IMAGE_EDGE = 128;
 
-/** The most a small image is enlarged by */
 export const MAX_PIXEL_SCALE = 16;
 
-/** Whether an image of this size is a small one (a bitmap: an SVG has no pixels of its own, so the caller does not ask for it) */
 export function isSmallImage(width: number, height: number): boolean {
   return width > 0 && height > 0 && width <= SMALL_IMAGE_EDGE && height <= SMALL_IMAGE_EDGE;
 }
