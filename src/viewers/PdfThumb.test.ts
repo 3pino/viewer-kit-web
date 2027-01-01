@@ -1,4 +1,4 @@
-// PDF のサムネイルの見た目の決まり（枠に全体を収める）。CSS は部品の <style> から読む（ファイルの場所は、このパッケージの中だけ）
+// PDF のサムネイルの見た目の決まり（枠に全体を収める）。CSS は部品の <style> から読む
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';

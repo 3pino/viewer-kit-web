@@ -1,4 +1,4 @@
-// pdf.js（古い WebView でも動く legacy 版）を、使うときだけ読み込む。サムネイル（pdfThumb）とプレビュー（PdfViewer）で共通
+// pdf.js（古い WebView でも動く legacy 版）を、使うときだけ読み込む。
 export type PdfJs = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
 
 let loading: Promise<PdfJs> | null = null;

@@ -13,7 +13,6 @@ export type TapMode = 'close' | 'media';
 export type LightboxItem = {
   src: string;
   alt: string;
-  /** ダウンロードのリンク（アプリが決める URL） */
   downloadUrl: string;
   kind?: ViewerKind;
   /** 同じものの src が変わり続けるとき（ライブの映像）の見分け。無ければ src */

@@ -16,8 +16,7 @@
   let view = $state<ZoomView>({ ...IDENTITY_VIEW });
   let stageEl = $state<HTMLDivElement>();
   let imgEl = $state<HTMLImageElement>();
-  // A small image (128 px or less: most likely pixel art) is shown enlarged by a whole number and without smoothing.
-  // An SVG has no pixels of its own, so it is left alone
+  // An SVG has no pixels of its own, so it is not enlarged as a small image
   let natural = $state<{ w: number; h: number } | null>(null);
   let stageSize = $state({ w: 0, h: 0 });
   const small = $derived(natural !== null && !/\.svg$/i.test(alt) && isSmallImage(natural.w, natural.h));
@@ -40,7 +39,6 @@
     untrack(() => onzoom?.(z));
   });
 
-  // 隣（前後）に回ったら、等倍・中央に戻す
   $effect(() => {
     if (!active) {
       view = { ...IDENTITY_VIEW };
@@ -48,7 +46,7 @@
     }
   });
 
-  /** 画像（表示されている矩形）の上か。p は舞台の左上からの位置（img の矩形は、画像が表示されている大きさ） */
+  /** 画像（表示されている矩形）の上か。p は舞台の左上からの位置 */
   function onImage(p: Point): boolean {
     if (!imgEl || !stageEl) return false;
     const s = stageEl.getBoundingClientRect();
@@ -61,17 +59,13 @@
     return { x: p.x - (stageEl?.clientWidth ?? 0) / 2, y: p.y - (stageEl?.clientHeight ?? 0) / 2 };
   }
 
-  /** 表示を、舞台と画像の大きさに合わせて収める */
   function fit(v: ZoomView): ZoomView {
     const stage = { w: stageEl?.clientWidth ?? 0, h: stageEl?.clientHeight ?? 0 };
     const img = { w: imgEl?.offsetWidth ?? 0, h: imgEl?.offsetHeight ?? 0 };
     return clampView(v, stage, img);
   }
 
-  /**
-   * While zoomed, the plain wheel (and a two-finger scroll) moves the image, so the cut-off parts can be seen. Not zoomed, it is left alone.
-   * (Ctrl + wheel is the zoom: zoomGesture.) The listener is not passive, to stop the page behind from scrolling.
-   */
+  /** Not passive, to stop the page behind from scrolling */
   function wheelScroll(node: HTMLElement) {
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || !active || view.scale <= MIN_ZOOM) return;
@@ -105,7 +99,6 @@
         closeTimer = setTimeout(() => onimagetap?.(), CLOSE_DELAY);
         return;
       }
-      // 拡大中は、タップで閉じない
       if (view.scale > MIN_ZOOM || !ontap) return;
       closeTimer = setTimeout(() => ontap?.(), CLOSE_DELAY);
     },

@@ -4,7 +4,6 @@ export const PDF_MIN_ZOOM = 1;
 export const PDF_MAX_ZOOM = 4;
 /** ボタンで進む段階 */
 const STEPS = [1, 1.5, 2, 3, 4];
-/** ダブルタップで拡大するときの倍率 */
 export const PDF_DOUBLE_TAP_ZOOM = 2;
 
 export function clampZoom(z: number): number {

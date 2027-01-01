@@ -1,4 +1,4 @@
-// Thumbnails of videos (for an icon view, a list of files). Only the start of the file is read through Range, and
+// Thumbnails of videos. Only the start of the file is read through Range, and
 // for MP4 its index (`moov`) wherever it is, then decoded from memory (blob:), so that no more than that is read.
 // Every WebView plays blob:, while WebKitGTK (Linux) cannot play media from an app's own schemes. Thumbnails are
 // made a few at a time and remembered as object URLs.
@@ -222,7 +222,6 @@ async function make(url: string, size: number, px: number, heads: number[], sign
   return null;
 }
 
-/** Reads and draws one video, and remembers what came of it */
 async function makeAndRemember(k: string, url: string, size: number, px: number, heads: number[]): Promise<string | null> {
   const stuck = new AbortController();
   const timer = setTimeout(() => stuck.abort(), STUCK_MS);

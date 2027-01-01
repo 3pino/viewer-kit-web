@@ -1,4 +1,4 @@
-// URL の中身の、要る部分のみを Range で読む（動画のサムネイルと、アプリのファイルの詳細の読み取りが使う）。
+// URL の中身の、要る部分のみを Range で読む。
 
 export type Reader = {
   size: number;

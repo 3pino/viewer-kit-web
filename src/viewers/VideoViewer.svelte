@@ -2,9 +2,8 @@
   import VideoPlayer from './VideoPlayer.svelte';
   import type { ViewerProps, VideoSource } from './types';
 
-  // The video viewer (inside the lightbox). A video starts by itself when it comes into view. Moving between files is the same as
-  // for images (←→ keys, buttons, horizontal swipe), and a tap on the backdrop closes. Space plays and pauses. A finger movement
-  // that starts on the control band at the bottom of the player moves the position
+  // The video viewer (inside the lightbox). A video starts by itself when it comes into view. Space plays and pauses. A finger movement
+  // that starts on the control band at the bottom of the player moves the position, not the file
   let { src, alt, active, ontap, onopen, openLabel, source }: ViewerProps & { source?: VideoSource } = $props();
   let video = $state<HTMLVideoElement | null>(null);
 
