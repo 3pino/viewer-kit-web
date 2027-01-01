@@ -1,4 +1,4 @@
-// 試験用の拡大表示の箱（アプリの ui の代わり）。$state なので、試験の中の代入が画面へ届く
+// 試験用の拡大表示の箱（呼び出し側の代わり）。$state なので、試験の中の代入が画面へ届く
 import type { LightboxItem, LightboxGallery } from '../viewers/types';
 
 export class LightboxBox {

@@ -10,7 +10,7 @@ import type { LightboxItem } from './types';
 // 拡大表示の部品（LightboxView）を、実際のビューアー（ImageViewer・PdfViewer）と一緒に動かす。
 // tapMode 省略（'close'）は、画像・背景のタップで閉じる（拡大中は閉じない）。
 // tapMode 'media' は、画像の上のタップを onmediatap に渡して閉じない（ダブルタップでは拡大し、画像の外のタップは閉じる）。
-// jsdom には配置が無いので、画像の矩形だけを決めて測る（実際の見え方は未検証）。
+// jsdom には配置が無いので、画像の矩形だけを決めて測る（実際の見え方は確認しない）。
 
 const h = vi.hoisted(() => ({
   intercept: vi.fn((_ev: MouseEvent, _req: unknown) => false),

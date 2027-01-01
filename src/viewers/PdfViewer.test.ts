@@ -5,7 +5,7 @@ import LightboxHost from '../test-support/LightboxHost.svelte';
 import { LightboxBox } from '../test-support/lightboxBox.svelte';
 import type { LightboxItem } from './types';
 
-/** 拡大表示の状態の箱（アプリの ui の代わり）。試験の中で値を見る・置く */
+/** 拡大表示の状態の箱（呼び出し側の代わり）。試験の中で値を見る・置く */
 const box = new LightboxBox();
 /** 開く。一覧も渡す */
 const openFlow = (item: LightboxItem, list: () => LightboxItem[]): void => box.open(item, list);

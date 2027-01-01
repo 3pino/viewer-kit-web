@@ -1,6 +1,6 @@
-// The sound of the video players, for as long as the app runs: muted at startup, then whatever was last set with the controls of a
-// player, so that the next video starts the same way. An app whose screen is created anew while it keeps running (a window closed
-// to the tray, a second window) hands the sound over with setVideoSound and follows the changes with watchVideoSound.
+// The sound of the video players: muted at startup, then whatever was last set with the controls of a player, so that the next
+// video starts the same way. It is kept only in this module, so a page created anew while the app keeps running starts muted
+// again: setVideoSound hands the sound over and watchVideoSound follows the changes.
 
 export type VideoSound = { muted: boolean; volume: number };
 

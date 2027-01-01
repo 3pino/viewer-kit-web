@@ -1,5 +1,5 @@
 <script lang="ts">
-  // 試験用: 拡大表示の箱（LightboxBox）を LightboxView につなぐ（アプリの ui の代わり）
+  // 試験用: 拡大表示の箱（LightboxBox）を LightboxView につなぐ（呼び出し側の代わり）
   import LightboxView from '../viewers/LightboxView.svelte';
   import { defaultViewers } from '../viewers';
   import type { LightboxBox } from './lightboxBox.svelte';
